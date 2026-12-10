@@ -779,13 +779,26 @@ Ketentuan:
 - Optional right action.
 - Fallback jika history tidak tersedia.
 
+## Content
+
+- Reusable content slot untuk isi setiap halaman.
+- Mengisi ruang tersedia di antara header dan area navigasi/action.
+- Mendukung scrolling vertikal tanpa menyebabkan horizontal overflow.
+- Menggunakan `min-height: 0` dan perilaku flex yang sesuai agar area scroll bekerja di dalam shell setinggi viewport.
+- Padding dan area scroll harus memperhitungkan BottomNav atau BottomAction agar konten tidak tertutup.
+- Tidak mengambil alih data fetching, state, atau business logic halaman.
+
 ## BottomAction
 
-- Reusable.
-- Hybrid content.
-- Optional.
-- Mendukung custom page action.
-- Tidak menutupi keyboard dan safe area.
+- Reusable, dengan shared base dan hybrid content.
+- Optional; hanya dirender pada halaman yang mendefinisikan konfigurasi `bottomAction`.
+- Mendukung custom page content dan actions sesuai konfigurasi halaman.
+- Dapat digunakan pada `MainLayout` maupun `StandaloneLayout`.
+- Pada `MainLayout`, BottomAction adalah page-level action milik halaman dan tidak menggantikan atau menghapus BottomNav global. Tempatkan BottomAction di area halaman tepat di atas BottomNav.
+- Pada `StandaloneLayout`, BottomAction ditempatkan di bawah Content.
+- Jaga agar Content tidak tertutup BottomAction, BottomNav, keyboard, atau safe-area inset.
+- Tangani keyboard mobile dan safe area; jangan mengasumsikan tinggi keyboard tetap.
+- Jangan membuat action atau business logic baru yang tidak didefinisikan oleh kontrak halaman/backend.
 
 ---
 
@@ -912,18 +925,28 @@ Jangan mengasumsikan metode pembayaran, shipping fee, atau field alamat yang bel
 
 # 9. BOTTOM ACTION MAPPING
 
-| Page | BottomAction |
-|---|---|
-| ProductPage | Add to Cart, Buy Now |
-| CartPage | Total, Checkout |
-| CheckoutPage | Total, Place Order |
-| LivechatPage | Message input, Send |
-| SearchPage | Search input, Search |
-| OrderPage | Available filters/actions |
-| OrderDetailPage | Supported primary action |
-| LoginPage | Login |
-| RegisterPage | Register |
-| NotFoundPage | Back to Home |
+Pemetaan berikut mengikuti konfigurasi `bottomAction` per halaman di `App.json`. Label content dan action adalah identitas kontrak; jangan menggantinya dengan action atau business logic yang tidak disetujui.
+
+| Page | Layout | BottomAction content | Actions |
+|---|---|---|---|
+| ProductPage | StandaloneLayout | Product actions | Add to Cart, Buy Now |
+| CartPage | StandaloneLayout | Total Belanja | Checkout |
+| CheckoutPage | StandaloneLayout | Total Pembayaran | Place Order |
+| LivechatPage | MainLayout | Message input | Send Message |
+| SearchPage | StandaloneLayout | Search input | Search |
+| OrderPage | StandaloneLayout | Status filter | Filter, OrderAction |
+| OrderDetailPage | StandaloneLayout | Order status | PrimaryOrderAction |
+| LoginPage | StandaloneLayout | LoginAction | Login |
+| RegisterPage | StandaloneLayout | RegisterAction | Register |
+| NotFoundPage | StandaloneLayout | HomeNavigation | BackToHome |
+
+Ketentuan:
+
+- Render BottomAction hanya pada halaman yang memiliki konfigurasi `bottomAction` di `App.json`.
+- BottomAction milik LivechatPage harus tampil di atas BottomNav global karena LivechatPage menggunakan MainLayout.
+- BottomAction tidak boleh mengubah layout assignment atau menghilangkan navigasi global.
+- Pertahankan nama action sesuai kontrak; implementasi visual dan handler harus mengikuti fitur serta API yang telah diverifikasi.
+- Jangan menambahkan BottomAction ke halaman lain tanpa perubahan kontrak yang disetujui.
 
 ---
 
