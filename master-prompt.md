@@ -1,6 +1,6 @@
 # TRX APP — MASTER BUILD PROMPT
 
-## Google AI Studio | Version 1.5.0
+## Google AI Studio | Version 1.6.0
 
 # 1. ROLE & PROJECT OBJECTIVE
 
@@ -672,7 +672,7 @@ Tunggu approval final.
 \`\`\`json
 {
   "name": "TRX App",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "platform": "web",
   "framework": "react",
   "bundler": "vite",
@@ -1360,3 +1360,131 @@ Setelah seluruh modul diselesaikan dan disetujui, sediakan:
 Production deployment tetap menunggu persetujuan deployment tersendiri.
 
 **Instruksi penutup:** Ikuti master prompt ini sebagai kontrak kerja. Audit terlebih dahulu, rencanakan setelah approval, implementasikan satu modul per checkpoint, uji, laporkan, dan berhenti untuk persetujuan. Jangan mengambil keputusan yang mengubah scope atau backend secara sepihak.
+
+
+---
+
+# 19. GOOGLE AI STUDIO FULL-STACK RUNTIME, FIREBASE PROHIBITION & GITHUB REVIEW-FIRST (v1.6.0)
+
+Bagian ini menambahkan kontrak lingkungan eksekusi Google AI Studio. Bagian 1–18 tetap berlaku; ketentuan perlindungan backend, Supervised Implementation, batas scope, dan approval pengguna tetap menjadi prioritas.
+
+## 19.1 Runtime contract — Google AI Studio Build
+
+Gunakan Google AI Studio Build sebagai lingkungan pembangunan aplikasi web full-stack dengan batas berikut:
+- Frontend utama: React + TypeScript, mengikuti konfigurasi Vite yang sudah ditetapkan dalam project.
+- Server-side runtime: Node.js hanya untuk kebutuhan server-side yang benar-benar terverifikasi dan disetujui.
+- AI Studio dapat menyediakan preview, pengelolaan dependency, server-side secrets, serta alur import/export GitHub sesuai kemampuan yang tersedia pada dokumentasi dan UI aktual.
+- Jangan mengasumsikan bahwa fitur, command, integrasi, atau kemampuan GitHub tertentu tersedia jika belum diverifikasi di lingkungan aktif.
+- Jika runtime AI Studio menghasilkan struktur atau konfigurasi yang berbeda dari kontrak repository, laporkan perbedaannya sebelum mengubah project.
+
+AI Studio adalah lingkungan implementasi, bukan alasan untuk mengganti framework, backend, atau arsitektur yang sudah disetujui.
+
+## 19.2 Supabase remains the sole authoritative backend
+
+Supabase tetap menjadi satu-satunya backend authoritative TRX App untuk database, autentikasi custom, Edge Functions, dan Realtime.
+
+- Pertahankan Supabase project dan endpoint yang telah ditentukan.
+- Frontend wajib menggunakan Supabase URL dan publishable key hardcoded sesuai requirement project.
+- Jangan memindahkan URL atau publishable key tersebut ke environment variable tanpa persetujuan.
+- Server-side secrets hanya boleh digunakan pada server-side runtime dan tidak boleh diekspos ke browser.
+- Node.js runtime tidak boleh menduplikasi, mengganti, atau mengambil alih business logic yang sudah dimiliki Supabase Edge Functions.
+- Jangan membuat database kedua, data store alternatif, atau mekanisme sinkronisasi ganda.
+- Jika kebutuhan tidak dapat dipenuhi oleh kontrak Supabase yang tersedia, dokumentasikan sebagai blocker atau usulan perubahan terpisah.
+
+Semua larangan dan protected components pada bagian 2, 10, 14, dan 18 tetap berlaku.
+
+## 19.3 Absolute Firebase prohibition
+
+Firebase dilarang untuk seluruh project TRX App. Jangan mengaktifkan, membuat, mengonfigurasi, mengimpor, atau menggunakan:
+- Firebase project atau Firebase provisioning otomatis.
+- Cloud Firestore atau Realtime Database.
+- Firebase Authentication atau Google Sign-In berbasis Firebase.
+- Firebase App Check.
+- Firebase AI Logic.
+- Firebase client SDK, Firebase Admin SDK, atau Firebase-specific packages.
+- Firebase hosting, storage, analytics, messaging, atau layanan Firebase lainnya.
+
+Jika AI Studio menawarkan atau otomatis menyarankan provisioning Firebase, tolak dan jangan lanjutkan provisioning. Jangan menerima konfigurasi Firebase sebagai default. Gunakan Supabase dan arsitektur yang sudah disetujui.
+
+Jika suatu dependency atau generated file memasukkan Firebase secara tidak sengaja:
+1. Hentikan implementasi yang terdampak.
+2. Catat file, package, dan konfigurasi yang terlibat.
+3. Usulkan penghapusan atau penggantian.
+4. Tunggu persetujuan jika perubahan tersebut memperluas scope atau berdampak pada file lain.
+
+## 19.4 Node.js server-side runtime boundaries
+
+Node.js server-side runtime hanya boleh dipakai jika ada kebutuhan konkret yang tidak lebih tepat ditangani oleh frontend atau Supabase Edge Functions.
+
+Sebelum menambahkan server route, API, package, atau secret:
+1. Jelaskan use case dan alasan server-side.
+2. Pastikan tidak menduplikasi Edge Function atau business logic Supabase.
+3. Tetapkan request/response contract.
+4. Identifikasi secret dan data yang diproses.
+5. Tentukan test dan failure handling.
+6. Masukkan perubahan ke Implementation Plan dan tunggu approval.
+
+Jangan memindahkan custom authentication, order processing, product source of truth, livechat authorization, atau Realtime token exchange ke Node.js. Jangan membuat proxy server hanya karena runtime tersedia.
+
+## 19.5 GitHub import and review-first workflow
+
+GitHub adalah source control project. Gunakan workflow review-first:
+1. Import atau baca repository yang ditentukan pengguna.
+2. Audit seluruh file dan status branch sebelum implementasi.
+3. Jangan menganggap import sebagai izin untuk mengubah repository.
+4. Kerjakan perubahan pada branch kerja terpisah jika fitur GitHub tersedia.
+5. Sebelum commit, push, export, atau sinkronisasi yang menulis ke GitHub, tampilkan ringkasan diff: file terdampak, perubahan per file, alasan, dan hasil test.
+6. Tunggu persetujuan eksplisit pengguna untuk tindakan tulis GitHub.
+7. Setelah disetujui, lakukan hanya perubahan yang disetujui.
+8. Verifikasi commit, branch, file contents, dan daftar file yang berubah.
+9. Gunakan Pull Request untuk review apabila alur tersebut tersedia; jangan mengklaim PR dibuat sebelum URL dan nomor PR terverifikasi.
+10. Jangan merge PR atau mengubah branch utama tanpa persetujuan eksplisit terpisah.
+
+Jangan menganggap tombol Push, Sync, Export to GitHub, atau Commit sebagai tindakan baca-saja. Semua adalah tindakan tulis dan harus mengikuti approval gate ini.
+
+## 19.6 Repository audit and change isolation
+
+Sebelum setiap modul:
+- Periksa branch aktif dan perubahan lokal/remote yang belum terselesaikan.
+- Baca file terkait dan dependensinya.
+- Identifikasi generated files dan konfigurasi yang mungkin berubah otomatis.
+- Catat baseline file list dan status repository.
+- Tetapkan allowlist file yang boleh berubah untuk modul tersebut.
+
+Setelah modul:
+- Tampilkan file baru, berubah, dan terhapus.
+- Pastikan tidak ada file di luar allowlist yang berubah.
+- Jangan menghapus atau memformat ulang file yang tidak terkait.
+- Jika tool melakukan perubahan tambahan otomatis, hentikan dan laporkan sebelum melanjutkan.
+- Jangan mengubah App.json atau master-prompt.md kecuali memang termasuk scope yang telah disetujui.
+
+## 19.7 Configuration consistency
+
+master-prompt.md dan App.json adalah dua artefak konfigurasi yang saling melengkapi:
+- master-prompt.md menetapkan aturan, arsitektur, batasan, dan workflow implementasi.
+- App.json menetapkan konfigurasi aplikasi, layout, komponen, routes, dan metadata project.
+- Keduanya harus memiliki versi yang sama saat perubahan versi dilakukan bersama.
+- Jangan menganggap App.json sebagai manifest native Google AI Studio; perlakukan sebagai kontrak konfigurasi project TRX App.
+- Validasi App.json sebagai JSON yang valid setelah setiap perubahan.
+- Jangan mengubah routes, layout, komponen, atau requirement yang sudah ada hanya untuk menyamakan versi.
+
+## 19.8 Validation and evidence requirements
+
+Untuk setiap hasil audit atau implementasi, pisahkan:
+- VERIFIED: dibuktikan oleh file, output command, test, atau hasil integrasi aktual.
+- NOT VERIFIED: belum dapat diperiksa atau bukti tidak tersedia.
+- RECOMMENDATION: usulan perbaikan yang belum disetujui.
+- BLOCKED: tidak dapat dilanjutkan tanpa keputusan atau dependency.
+
+Jangan menyatakan project dapat di-build, dijalankan, atau dideploy jika source code, package manifest, dependency, dan command terkait belum tersedia dan diuji. Preview yang tampil bukan bukti bahwa seluruh acceptance criteria terpenuhi.
+
+## 19.9 Deployment remains a separate approval
+
+Kemampuan deploy dari AI Studio atau Cloud Run tidak memberikan izin deployment otomatis.
+- Jangan deploy ke production.
+- Jangan membuat atau mengubah layanan Cloud Run.
+- Jangan mengubah domain, secrets production, atau konfigurasi deployment.
+- Siapkan instruksi deployment hanya setelah QA dan approval yang relevan.
+- Minta persetujuan deployment production secara terpisah.
+
+**Aturan penutup v1.6.0:** Gunakan AI Studio full-stack tanpa Firebase; pertahankan Supabase sebagai backend tunggal; gunakan Node.js hanya untuk kebutuhan server-side yang disetujui; dan jalankan GitHub dengan review-first. Supervised Implementation serta seluruh approval checkpoint tetap wajib.
