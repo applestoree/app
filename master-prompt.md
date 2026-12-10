@@ -1,6 +1,6 @@
 # TRX APP — MASTER BUILD PROMPT
 
-## Google AI Studio | Version 1.6.0
+## Google AI Studio | Version 1.6.1
 
 # 1. ROLE & PROJECT OBJECTIVE
 
@@ -672,7 +672,7 @@ Tunggu approval final.
 \`\`\`json
 {
   "name": "TRX App",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "platform": "web",
   "framework": "react",
   "bundler": "vite",
@@ -1364,7 +1364,7 @@ Production deployment tetap menunggu persetujuan deployment tersendiri.
 
 ---
 
-# 19. GOOGLE AI STUDIO FULL-STACK RUNTIME, FIREBASE PROHIBITION & GITHUB REVIEW-FIRST (v1.6.0)
+# 19. GOOGLE AI STUDIO FULL-STACK RUNTIME, FIREBASE PROHIBITION & GITHUB REVIEW-FIRST (v1.6.1)
 
 Bagian ini menambahkan kontrak lingkungan eksekusi Google AI Studio. Bagian 1–18 tetap berlaku; ketentuan perlindungan backend, Supervised Implementation, batas scope, dan approval pengguna tetap menjadi prioritas.
 
@@ -1487,4 +1487,4 @@ Kemampuan deploy dari AI Studio atau Cloud Run tidak memberikan izin deployment 
 - Siapkan instruksi deployment hanya setelah QA dan approval yang relevan.
 - Minta persetujuan deployment production secara terpisah.
 
-**Aturan penutup v1.6.0:** Gunakan AI Studio full-stack tanpa Firebase; pertahankan Supabase sebagai backend tunggal; gunakan Node.js hanya untuk kebutuhan server-side yang disetujui; dan jalankan GitHub dengan review-first. Supervised Implementation serta seluruh approval checkpoint tetap wajib.
+**Aturan penutup v1.6.1:** Gunakan AI Studio full-stack tanpa Firebase; pertahankan Supabase sebagai backend tunggal; gunakan Node.js hanya untuk kebutuhan server-side yang disetujui; dan jalankan GitHub dengan review-first. Supervised Implementation serta seluruh approval checkpoint tetap wajib.
