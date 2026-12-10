@@ -1,23 +1,21 @@
 {
-  "app": {
-    "name": "TRX App",
-    "version": "1.6.0",
-    "platform": "web",
-    "framework": "react",
-    "bundler": "vite",
-    "language": "typescript",
-    "mobileFirst": true
-  },
+  "name": "TRX App",
+  "version": "1.6.1",
+  "platform": "web",
+  "framework": "react",
+  "bundler": "vite",
+  "language": "typescript",
+  "mobileFirst": true,
+  "maxWidth": "500px",
+  "height": "100%",
+  "theme": "light",
+  "designStyle": "iOS",
+  "primaryColor": "#2563EB",
   "layout": {
-    "mode": "mobile",
-    "maxWidth": "500px",
-    "height": "100%",
-    "theme": "light",
-    "primaryColor": "#2563EB",
-    "designStyle": "iOS"
+    "mode": "mobile"
   },
   "layouts": {
-    "main": {
+    "MainLayout": {
       "id": "main",
       "name": "MainLayout",
       "components": [
@@ -35,7 +33,7 @@
         "overflowY": "auto"
       }
     },
-    "standalone": {
+    "StandaloneLayout": {
       "id": "standalone",
       "name": "StandaloneLayout",
       "components": [
@@ -110,6 +108,9 @@
       "sharedBase": true,
       "customContentAllowed": true,
       "optional": true
+    },
+    "content": {
+      "name": "Content"
     }
   },
   "pages": [
