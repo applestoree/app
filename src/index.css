@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  font-family: var(--ds-font-family, "Plus Jakarta Sans", Inter, system-ui, sans-serif);
   color: var(--ds-color-foreground, #111827);
   background: var(--ds-color-background, #ffffff);
   font-synthesis: none;
