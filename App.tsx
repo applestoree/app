@@ -1588,11 +1588,20 @@ const ProductCard: React.FC<{
 };
 
 const ProductGrid: React.FC<{ products: Product[] }> = ({ products }) => (
-  <div className="design-system-product-grid grid" style={{ gap: designSystem.components.ProductGrid.gap }}>
-    {products.map((product) => (
-      <ProductCard key={product.item_group_id} product={product} />
-    ))}
-  </div>
+  <>
+    <style>{`
+      .design-system-product-grid { grid-template-columns: repeat(${designSystem.components.ProductGrid.columns.mobile}, minmax(0, 1fr)); }
+      @media (min-width: ${designSystem.components.ProductGrid.breakpoints.tablet}) {
+        .design-system-product-grid { grid-template-columns: repeat(${designSystem.components.ProductGrid.columns.tablet}, minmax(0, 1fr)); }
+      }
+      @media (min-width: ${designSystem.components.ProductGrid.breakpoints.desktop}) {
+        .design-system-product-grid { grid-template-columns: repeat(${designSystem.components.ProductGrid.columns.desktop}, minmax(0, 1fr)); }
+      }
+    `}</style>
+    <div className="design-system-product-grid grid" style={{ gap: designSystem.components.ProductGrid.gap }}>
+      {products.map((product) => <ProductCard key={product.item_group_id} product={product} />)}
+    </div>
+  </>
 );
 
 const ProductCarousel: React.FC<{
