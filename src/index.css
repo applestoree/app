@@ -31,6 +31,10 @@ body,
   overflow: hidden;
 }
 
+#root {
+  position: relative;
+}
+
 body {
   color: var(--ds-color-foreground, #111827);
   background: var(--ds-color-background, #ffffff);
