@@ -44,6 +44,7 @@ import {
   Banknote,
   Building2,
 } from 'lucide-react';
+import { designSystem, getLayoutDefinition, resolveAppRoute } from './designSystemAdapter';
 
 /**
  * ============================================================================
@@ -628,24 +629,7 @@ export async function fetchProductsFromApi(signal?: AbortSignal): Promise<Produc
  */
 
 function parsePathToRoute(rawPath: string): AppRoute {
-  const cleaned = rawPath.replace(/^#/, '') || '/';
-  const [pathname, search] = cleaned.split('?');
-  const params = new URLSearchParams(search || '');
-
-  if (pathname === '/' || pathname === '') return { name: 'home' };
-  if (pathname === '/shop') {
-    return { name: 'shop', category: params.get('category') || undefined };
-  }
-  if (pathname === '/profile') return { name: 'profile' };
-  if (pathname === '/cart') return { name: 'cart' };
-  if (pathname === '/notification') return { name: 'notification' };
-  if (pathname === '/checkout') return { name: 'checkout' };
-  if (pathname === '/order-success') return { name: 'order-success' };
-  if (pathname.startsWith('/product/')) {
-    const id = decodeURIComponent(pathname.slice('/product/'.length));
-    if (id) return { name: 'product', id };
-  }
-  return { name: 'not-found', path: pathname };
+  return resolveAppRoute(rawPath);
 }
 
 interface RouterContextValue {
@@ -1469,7 +1453,7 @@ const ProductCard: React.FC<{
         }}
         className={`group relative rounded-2xl border border-neutral-200/80 bg-white overflow-hidden shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col ${className}`}
       >
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-100">
+        <div className="relative w-full overflow-hidden bg-neutral-100" style={{ aspectRatio: designSystem.components.ProductCard.variants.featured.imageAspectRatio.replace(':', ' / ') }}>
           <ProductImage
             src={repVariant?.image_link}
             alt={product.title}
@@ -1540,7 +1524,7 @@ const ProductCard: React.FC<{
       }}
       className={`group relative rounded-2xl border border-neutral-200/80 bg-white overflow-hidden shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col ${className}`}
     >
-      <div className="relative aspect-square w-full overflow-hidden bg-neutral-100">
+      <div className="relative w-full overflow-hidden bg-neutral-100" style={{ aspectRatio: designSystem.components.ProductCard.variants.standard.imageAspectRatio.replace(':', ' / ') }}>
         <ProductImage
           src={repVariant?.image_link}
           alt={product.title}
@@ -1604,7 +1588,7 @@ const ProductCard: React.FC<{
 };
 
 const ProductGrid: React.FC<{ products: Product[] }> = ({ products }) => (
-  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
+  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4" style={{ gap: designSystem.components.ProductGrid.gap }}>
     {products.map((product) => (
       <ProductCard key={product.item_group_id} product={product} />
     ))}
@@ -1676,9 +1660,8 @@ const HeaderContainer: React.FC<{ children: React.ReactNode; spacious?: boolean 
 }) => (
   <header className="shrink-0 w-full bg-white border-b border-neutral-200/80 px-3 sm:px-4">
     <div
-      className={`max-w-[500px] mx-auto w-full flex items-center gap-3 ${
-        spacious ? 'min-h-[72px] py-3' : 'h-14'
-      }`}
+      className={`max-w-[500px] mx-auto w-full flex items-center gap-3 ${spacious ? 'py-3' : ''}`}
+      style={{ minHeight: spacious ? designSystem.components.Header.spaciousHeight : designSystem.components.Header.defaultHeight }}
     >
       {children}
     </div>
@@ -1848,71 +1831,25 @@ const GlobalHeader: React.FC = () => {
 const BottomNav: React.FC = () => {
   const { route, navigate } = useAppRouter();
   const { cartCount, unreadCount } = useStore();
-
-  const items: {
-    key: 'home' | 'shop' | 'cart' | 'notification' | 'profile';
-    label: string;
-    path: string;
-    icon: React.FC<{ className?: string }>;
-    badge?: number;
-  }[] = [
-    { key: 'home', label: 'Home', path: '/', icon: HomeIcon },
-    { key: 'shop', label: 'Shop', path: '/shop', icon: ShoppingBag },
-    {
-      key: 'cart',
-      label: 'Cart',
-      path: '/cart',
-      icon: ShoppingCart,
-      badge: cartCount,
-    },
-    {
-      key: 'notification',
-      label: 'Notification',
-      path: '/notification',
-      icon: Bell,
-      badge: unreadCount,
-    },
-    { key: 'profile', label: 'Profile', path: '/profile', icon: User },
-  ];
+  const iconMap = { house: HomeIcon, 'shopping-bag': ShoppingBag, 'shopping-cart': ShoppingCart, bell: Bell, 'user-round': User };
+  const items = designSystem.navigation.bottomNavigation.items;
+  if (!designSystem.navigation.bottomNavigation.enabled) return null;
 
   return (
-    <nav
-      aria-label="Primary Navigation"
-      className="shrink-0 bg-white border-t border-neutral-200/90 px-2 py-1.5"
-    >
-      <div className="max-w-[500px] mx-auto grid grid-cols-5 gap-1">
+    <nav aria-label="Primary Navigation" className="shrink-0 bg-white border-t border-neutral-200/90 px-2 py-1.5">
+      <div className="mx-auto grid gap-1" style={{ maxWidth: designSystem.navigation.bottomNavigation.maxWidth, gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((item) => {
-          const Icon = item.icon;
-          const active = route.name === item.key;
+          const Icon = iconMap[item.icon as keyof typeof iconMap] || HomeIcon;
+          const badge = item.badge === 'cartCount' ? cartCount : item.badge === 'unreadCount' ? unreadCount : 0;
+          const active = route.name === item.id;
           return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => navigate(item.path)}
-              aria-current={active ? 'page' : undefined}
-              className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-colors ${
-                active
-                  ? 'text-neutral-900 bg-neutral-100/90'
-                  : 'text-neutral-500 hover:text-neutral-800 hover:bg-neutral-50'
-              }`}
-            >
+            <button key={item.id} type="button" onClick={() => navigate(item.route)} aria-current={active ? 'page' : undefined}
+              className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition-colors ${active ? 'text-neutral-900 bg-neutral-100/90' : 'text-neutral-500 hover:text-neutral-800 hover:bg-neutral-50'}`}>
               <div className="relative">
-                <Icon
-                  className={`w-5 h-5 ${active ? 'stroke-[2.25]' : 'stroke-[1.75]'}`}
-                />
-                {typeof item.badge === 'number' && item.badge > 0 && (
-                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-neutral-900 text-white text-[10px] font-bold flex items-center justify-center">
-                    {item.badge > 99 ? '99+' : item.badge}
-                  </span>
-                )}
+                <Icon aria-hidden="true" style={{ width: designSystem.components.BottomNavigation.iconSize, height: designSystem.components.BottomNavigation.iconSize }} />
+                {badge > 0 && <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-neutral-900 text-white text-[10px] font-bold flex items-center justify-center">{badge > 99 ? '99+' : badge}</span>}
               </div>
-              <span
-                className={`text-[11px] mt-1 leading-none truncate max-w-full ${
-                  active ? 'font-semibold' : 'font-medium'
-                }`}
-              >
-                {item.label}
-              </span>
+              <span className={`mt-1 leading-none truncate max-w-full ${active ? 'font-semibold' : 'font-medium'}`} style={{ fontSize: designSystem.components.BottomNavigation.labelSize }}>{item.label}</span>
             </button>
           );
         })}
@@ -1927,13 +1864,12 @@ const BottomNav: React.FC = () => {
  * Natural flex flow for Header, MainContent (flex: 1, overflow-y: auto), BottomNav.
  */
 const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const config = getLayoutDefinition('main');
   return (
-    <div className="h-full w-full max-w-[500px] mx-auto min-h-0 flex flex-col overflow-hidden bg-neutral-50 text-neutral-900">
-      <GlobalHeader />
-      <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
-        <div className="w-full">{children}</div>
-      </main>
-      <BottomNav />
+    <div className="h-full w-full mx-auto min-h-0 flex flex-col overflow-hidden bg-neutral-50 text-neutral-900" style={{ maxWidth: designSystem.viewport.maxWidth }}>
+      {config.header && <GlobalHeader />}
+      {config.content && <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden"><div className="w-full">{children}</div></main>}
+      {config.bottomNavigation && <BottomNav />}
     </div>
   );
 };
@@ -1947,17 +1883,12 @@ const StandaloneLayout: React.FC<{
   children: React.ReactNode;
   bottomAction?: React.ReactNode;
 }> = ({ children, bottomAction }) => {
+  const config = getLayoutDefinition('standalone');
   return (
-    <div className="h-full w-full max-w-[500px] mx-auto min-h-0 flex flex-col overflow-hidden bg-neutral-50 text-neutral-900">
-      <GlobalHeader />
-      <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
-        <div className="w-full">{children}</div>
-      </main>
-      {bottomAction && (
-        <div className="shrink-0 w-full bg-white border-t border-neutral-200/90 px-4 py-3">
-          <div className="w-full">{bottomAction}</div>
-        </div>
-      )}
+    <div className="h-full w-full mx-auto min-h-0 flex flex-col overflow-hidden bg-neutral-50 text-neutral-900" style={{ maxWidth: designSystem.viewport.maxWidth }}>
+      {config.header && <GlobalHeader />}
+      {config.content && <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden"><div className="w-full">{children}</div></main>}
+      {bottomAction && config.bottomAction !== false && <div className="shrink-0 w-full bg-white border-t border-neutral-200/90 px-4 py-3"><div className="w-full">{bottomAction}</div></div>}
     </div>
   );
 };
