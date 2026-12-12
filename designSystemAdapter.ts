@@ -20,7 +20,7 @@ type RecordValue = Record<string, any>;
 export interface DesignSystemConfig extends RecordValue {
   designSystem: { name: string; version: string; runtime: { strategy: string; source: string; adapter: string } };
   viewport: { minWidth: string; maxWidth: string; width: string; height: string };
-  theme: { color: Record<string, string>; typography: { fontFamily: string; fallback: string[]; scale: Record<string, string> }; radius: Record<string, string>; spacing: Record<string, string> };
+  theme: { color: Record<string, string>; typography: { fontFamily: string; fallback: string[]; scale: Record<string, string> }; radius: Record<string, string>; spacing: Record<string, string>; shadow: Record<string, string> };
   layout: RecordValue;
   navigation: { bottomNavigation: { enabled: boolean; maxWidth: string; items: Array<{ id: string; label: string; icon: string; route: string; badge?: string }> } };
   components: RecordValue;
