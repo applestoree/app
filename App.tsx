@@ -1640,143 +1640,208 @@ const ProductCarousel: React.FC<{
  * ============================================================================
  */
 
+type HeaderConfig =
+  | { variant: 'home'; title?: never }
+  | { variant: 'search'; title: 'Shop' }
+  | { variant: 'title'; title: string; showCartCount?: boolean }
+  | { variant: 'back'; title?: string; showCart?: boolean };
+
+const getHeaderConfig = (route: AppRoute): HeaderConfig => {
+  switch (route.name) {
+    case 'home':
+      return { variant: 'home' };
+    case 'shop':
+      return { variant: 'search', title: 'Shop' };
+    case 'profile':
+      return { variant: 'title', title: 'Profile' };
+    case 'cart':
+      return { variant: 'title', title: 'Cart', showCartCount: true };
+    case 'notification':
+      return { variant: 'title', title: 'Notifications' };
+    case 'product':
+      return { variant: 'back', showCart: true };
+    case 'checkout':
+      return { variant: 'back', title: 'Checkout' };
+    case 'order-success':
+      return { variant: 'back', title: 'Order Success' };
+    case 'not-found':
+    default:
+      return { variant: 'back', title: 'Page Not Found' };
+  }
+};
+
+const HeaderContainer: React.FC<{ children: React.ReactNode; spacious?: boolean }> = ({
+  children,
+  spacious = false,
+}) => (
+  <header className="shrink-0 w-full bg-white border-b border-neutral-200/80 px-3 sm:px-4">
+    <div
+      className={`max-w-[500px] mx-auto w-full flex items-center gap-3 ${
+        spacious ? 'min-h-[72px] py-3' : 'h-14'
+      }`}
+    >
+      {children}
+    </div>
+  </header>
+);
+
+const HeaderLeft: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="flex items-center gap-2 min-w-0 shrink-0">{children}</div>
+);
+
+const HeaderCenter: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="flex-1 min-w-0">{children}</div>
+);
+
+const HeaderRight: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="flex items-center justify-end gap-2 shrink-0">{children}</div>
+);
+
+const PageTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <h1 className="text-lg font-bold tracking-tight text-neutral-900 truncate">
+    {children}
+  </h1>
+);
+
+const HeaderSearch: React.FC<{
+  value: string;
+  onChange: (value: string) => void;
+}> = ({ value, onChange }) => (
+  <div className="relative w-full min-w-0">
+    <Search
+      aria-hidden="true"
+      className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+    />
+    <input
+      type="search"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      placeholder="Search products or brands..."
+      aria-label="Search products or brands"
+      className="w-full h-11 pl-9 pr-12 rounded-xl bg-neutral-100/90 border border-transparent focus:border-neutral-300 focus:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 text-sm text-neutral-900 placeholder:text-neutral-400 transition-colors"
+    />
+    {value.length > 0 && (
+      <button
+        type="button"
+        onClick={() => onChange('')}
+        aria-label="Clear search"
+        className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 rounded-xl flex items-center justify-center text-neutral-400 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500"
+      >
+        <X aria-hidden="true" className="w-4 h-4" />
+      </button>
+    )}
+  </div>
+);
+
+const BackButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-label="Go back"
+    className="w-11 h-11 rounded-xl flex items-center justify-center text-neutral-800 hover:bg-neutral-100 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500"
+  >
+    <ChevronLeft aria-hidden="true" className="w-5 h-5" />
+  </button>
+);
+
+const CartButton: React.FC<{ count: number; onClick: () => void }> = ({
+  count,
+  onClick,
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    aria-label={`Open cart (${count} ${count === 1 ? 'item' : 'items'})`}
+    className="relative w-11 h-11 rounded-xl flex items-center justify-center text-neutral-800 hover:bg-neutral-100 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500"
+  >
+    <ShoppingCart aria-hidden="true" className="w-5 h-5" />
+    {count > 0 && (
+      <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-neutral-900 text-white text-[10px] font-bold flex items-center justify-center">
+        {count > 99 ? '99+' : count}
+      </span>
+    )}
+  </button>
+);
+
 const GlobalHeader: React.FC = () => {
   const { route, navigate, goBack } = useAppRouter();
   const { searchQuery, setSearchQuery, cartCount } = useStore();
+  const config = getHeaderConfig(route);
 
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
-    if (route.name === 'home' && e.target.value.trim().length > 0) {
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    if (route.name === 'home' && value.trim().length > 0) {
       navigate('/shop');
     }
   };
 
-  // Home & Shop: Logo/Title + Search
-  if (route.name === 'home' || route.name === 'shop') {
+  if (config.variant === 'home') {
     return (
-      <header className="shrink-0 bg-white border-b border-neutral-200/80 px-4 py-3">
-        <div className="max-w-6xl mx-auto flex items-center gap-3">
-          {route.name === 'home' ? (
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="flex items-center gap-2 shrink-0 text-left"
-              aria-label="TRX Home"
-            >
-              <span className="w-8 h-8 rounded-xl bg-neutral-900 text-white font-bold text-sm flex items-center justify-center tracking-tight">
-                TRX
-              </span>
-              <span className="font-bold text-base tracking-tight text-neutral-900 hidden sm:inline">
-                TRX App
-              </span>
-            </button>
-          ) : (
-            <h1 className="text-lg font-bold tracking-tight text-neutral-900 shrink-0">
-              Shop
-            </h1>
-          )}
-
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={handleSearchChange}
-              placeholder="Search products or brands..."
-              aria-label="Search products or brands"
-              className="w-full h-10 pl-9 pr-8 rounded-xl bg-neutral-100/90 border border-transparent focus:border-neutral-300 focus:bg-white text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition-colors"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        </div>
-      </header>
+      <HeaderContainer spacious>
+        <HeaderLeft>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            aria-label="TRX Home"
+            className="min-h-11 flex items-center gap-2 shrink-0 text-left rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500"
+          >
+            <span className="w-8 h-8 rounded-xl bg-neutral-900 text-white font-bold text-sm flex items-center justify-center tracking-tight">
+              TRX
+            </span>
+            <span className="font-bold text-base tracking-tight text-neutral-900 hidden sm:inline">
+              TRX App
+            </span>
+          </button>
+        </HeaderLeft>
+        <HeaderCenter>
+          <HeaderSearch value={searchQuery} onChange={handleSearchChange} />
+        </HeaderCenter>
+      </HeaderContainer>
     );
   }
 
-  // MainLayout Title-only headers
-  if (
-    route.name === 'profile' ||
-    route.name === 'cart' ||
-    route.name === 'notification'
-  ) {
-    const titleMap: Record<'profile' | 'cart' | 'notification', string> = {
-      profile: 'Profile',
-      cart: 'Cart',
-      notification: 'Notifications',
-    };
+  if (config.variant === 'search') {
     return (
-      <header className="shrink-0 bg-white border-b border-neutral-200/80 px-4 h-14 flex items-center">
-        <div className="max-w-6xl mx-auto w-full flex items-center justify-between">
-          <h1 className="text-lg font-bold tracking-tight text-neutral-900">
-            {titleMap[route.name]}
-          </h1>
-          {route.name === 'cart' && cartCount > 0 && (
-            <span className="text-xs font-medium text-neutral-500">
+      <HeaderContainer spacious>
+        <HeaderLeft>
+          <PageTitle>{config.title}</PageTitle>
+        </HeaderLeft>
+        <HeaderCenter>
+          <HeaderSearch value={searchQuery} onChange={handleSearchChange} />
+        </HeaderCenter>
+      </HeaderContainer>
+    );
+  }
+
+  if (config.variant === 'title') {
+    return (
+      <HeaderContainer>
+        <HeaderCenter>
+          <PageTitle>{config.title}</PageTitle>
+        </HeaderCenter>
+        {config.showCartCount && cartCount > 0 && (
+          <HeaderRight>
+            <span className="text-xs font-medium text-neutral-500 whitespace-nowrap">
               {cartCount} {cartCount === 1 ? 'item' : 'items'}
             </span>
-          )}
-        </div>
-      </header>
+          </HeaderRight>
+        )}
+      </HeaderContainer>
     );
   }
 
-  // StandaloneLayout Headers
   return (
-    <header className="shrink-0 bg-white border-b border-neutral-200/80 px-3 sm:px-4 h-14 flex items-center">
-      <div className="max-w-6xl mx-auto w-full flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <button
-            type="button"
-            onClick={goBack}
-            aria-label="Go back"
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-neutral-800 hover:bg-neutral-100 transition-colors shrink-0"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-
-          {route.name === 'checkout' && (
-            <h1 className="text-base sm:text-lg font-bold tracking-tight text-neutral-900 truncate">
-              Checkout
-            </h1>
-          )}
-          {route.name === 'order-success' && (
-            <h1 className="text-base sm:text-lg font-bold tracking-tight text-neutral-900 truncate">
-              Order Success
-            </h1>
-          )}
-          {route.name === 'not-found' && (
-            <h1 className="text-base sm:text-lg font-bold tracking-tight text-neutral-900 truncate">
-              Page Not Found
-            </h1>
-          )}
-        </div>
-
-        {route.name === 'product' && (
-          <button
-            type="button"
-            onClick={() => navigate('/cart')}
-            aria-label={`Open cart (${cartCount} items)`}
-            className="relative w-10 h-10 rounded-xl flex items-center justify-center text-neutral-800 hover:bg-neutral-100 transition-colors shrink-0"
-          >
-            <ShoppingCart className="w-5 h-5" />
-            {cartCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-neutral-900 text-white text-[10px] font-bold flex items-center justify-center">
-                {cartCount > 99 ? '99+' : cartCount}
-              </span>
-            )}
-          </button>
-        )}
-      </div>
-    </header>
+    <HeaderContainer>
+      <HeaderLeft>
+        <BackButton onClick={goBack} />
+        {config.title && <PageTitle>{config.title}</PageTitle>}
+      </HeaderLeft>
+      {config.showCart && (
+        <HeaderRight>
+          <CartButton count={cartCount} onClick={() => navigate('/cart')} />
+        </HeaderRight>
+      )}
+    </HeaderContainer>
   );
 };
 
@@ -1815,7 +1880,7 @@ const BottomNav: React.FC = () => {
       aria-label="Primary Navigation"
       className="shrink-0 bg-white border-t border-neutral-200/90 px-2 py-1.5"
     >
-      <div className="max-w-6xl mx-auto grid grid-cols-5 gap-1">
+      <div className="max-w-[500px] mx-auto grid grid-cols-5 gap-1">
         {items.map((item) => {
           const Icon = item.icon;
           const active = route.name === item.key;
@@ -1863,10 +1928,10 @@ const BottomNav: React.FC = () => {
  */
 const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <div className="h-full flex flex-col overflow-hidden bg-neutral-50 text-neutral-900">
+    <div className="h-full w-full max-w-[500px] mx-auto min-h-0 flex flex-col overflow-hidden bg-neutral-50 text-neutral-900">
       <GlobalHeader />
-      <main className="flex-1 overflow-y-auto overflow-x-hidden">
-        <div className="max-w-6xl mx-auto w-full">{children}</div>
+      <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
+        <div className="w-full">{children}</div>
       </main>
       <BottomNav />
     </div>
@@ -1883,14 +1948,14 @@ const StandaloneLayout: React.FC<{
   bottomAction?: React.ReactNode;
 }> = ({ children, bottomAction }) => {
   return (
-    <div className="h-full flex flex-col overflow-hidden bg-neutral-50 text-neutral-900">
+    <div className="h-full w-full max-w-[500px] mx-auto min-h-0 flex flex-col overflow-hidden bg-neutral-50 text-neutral-900">
       <GlobalHeader />
-      <main className="flex-1 overflow-y-auto overflow-x-hidden">
-        <div className="max-w-6xl mx-auto w-full">{children}</div>
+      <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
+        <div className="w-full">{children}</div>
       </main>
       {bottomAction && (
-        <div className="shrink-0 bg-white border-t border-neutral-200/90 px-4 py-3">
-          <div className="max-w-6xl mx-auto w-full">{bottomAction}</div>
+        <div className="shrink-0 w-full bg-white border-t border-neutral-200/90 px-4 py-3">
+          <div className="w-full">{bottomAction}</div>
         </div>
       )}
     </div>
@@ -4270,8 +4335,8 @@ const AppRoutes: React.FC = () => {
   };
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-neutral-100 flex flex-col">
-      <div className="h-full w-full flex flex-col overflow-hidden relative">
+    <div className="h-dvh w-full overflow-hidden bg-neutral-100 flex justify-center">
+      <div className="h-full w-full max-w-[500px] flex flex-col overflow-hidden relative">
         {renderView()}
 
         {/* Non-intrusive Feedback Toast */}
