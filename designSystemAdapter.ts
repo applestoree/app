@@ -1,3 +1,5 @@
+import Ajv2020 from 'ajv/dist/2020.js';
+import designSystemSchema from './schemas/designSystem.schema.json';
 import rawDesignSystem from './designSystem.json';
 
 export type LayoutName = 'main' | 'standalone';
@@ -43,7 +45,13 @@ function requireString(parent: RecordValue, key: string, path: string): string {
   if (typeof value !== 'string' || value.trim() === '') throw new Error(`Invalid designSystem.json: ${path} must be a non-empty string.`);
   return value;
 }
+const schemaValidator = new Ajv2020({ allErrors: true, strict: false }).compile(designSystemSchema);
+
 function validateDesignSystem(value: unknown): asserts value is DesignSystemConfig {
+  if (!schemaValidator(value)) {
+    const details = (schemaValidator.errors || []).map((error) => `${error.instancePath || '/'} ${error.message || 'is invalid'}`).join('; ');
+    throw new Error(`Invalid designSystem.json: JSON Schema validation failed: ${details}`);
+  }
   if (!isRecord(value)) throw new Error('Invalid designSystem.json: root must be an object.');
   const meta = requireRecord(value, 'designSystem', 'designSystem');
   if (meta.version !== '2.1.0') throw new Error('Invalid designSystem.json: expected version 2.1.0.');
@@ -168,7 +176,10 @@ export function applyDesignSystemTokens(target: HTMLElement = document.documentE
     '--ds-spacing-lg': spacing.lg,
     '--ds-shadow-sm': shadow.sm,
     '--ds-shadow-md': shadow.md,
-    '--ds-shadow-lg': shadow.lg
+    '--ds-shadow-lg': shadow.lg,
+    '--ds-motion-default': designSystem.interaction.motion.defaultDuration,
+    '--ds-motion-emphasized': designSystem.interaction.motion.emphasizedDuration,
+    '--ds-motion-easing': designSystem.interaction.motion.easing
   };
   for (const [name, value] of Object.entries(variables)) {
     if (typeof value === 'string' && value) target.style.setProperty(name, value);
