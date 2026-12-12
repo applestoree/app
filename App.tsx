@@ -130,8 +130,8 @@ export interface OrderSummary {
   payment: PaymentSelection;
   items: CartItem[];
   subtotal: number;
-  shippingCost: 'FREE';
-  total: number;
+  shippingCost: null;
+  total: number | null;
   currency: string;
   whatsappUrl: string;
   whatsappMessage: string;
@@ -195,10 +195,10 @@ export const API_ENDPOINT =
 
 export const STORE_CONFIG = {
   storeName: 'TRX Store',
-  whatsappNumber: '15554861783',
-  serviceHours: 'Configurable Store Hours (Mon - Sat, 09:00 - 18:00)',
-  storeLocation: 'Store Location Placeholder — Configurable in STORE_CONFIG',
-  shippingPolicy: 'Free Shipping on all orders',
+  whatsappNumber: '',
+  serviceHours: null as string | null,
+  storeLocation: null as string | null,
+  shippingPolicy: 'To be confirmed by the store',
   appVersion: '1.0.0',
 };
 
@@ -221,16 +221,6 @@ export const HERO_BANNERS_CONFIG: HeroBanner[] = [
     destination: '/shop',
     active: true,
   },
-  {
-    id: 'hero-2',
-    image: '',
-    title: 'Free Shipping Across All Orders',
-    description:
-      'Enjoy zero delivery charges on every item in our live catalog with direct WhatsApp order confirmation.',
-    ctaLabel: 'Browse New Arrivals',
-    destination: '/shop',
-    active: true,
-  },
 ];
 
 export const STORE_ANNOUNCEMENTS_CONFIG: StoreAnnouncementConfig[] = [
@@ -238,19 +228,10 @@ export const STORE_ANNOUNCEMENTS_CONFIG: StoreAnnouncementConfig[] = [
     id: 'ann-welcome',
     title: 'Welcome to TRX App',
     description:
-      'Store announcement placeholder: Browse live products, save favorites to your Wishlist, and complete your order directly via WhatsApp with Free Shipping.',
+      'Browse the live catalog and save your favorite products to your Wishlist.',
     date: 'Store Notice',
     active: true,
     destination: '/shop',
-  },
-  {
-    id: 'ann-shipping',
-    title: 'Free Shipping Active',
-    description:
-      'Store announcement placeholder: All orders placed through TRX App qualify for Free Shipping without minimum spend.',
-    date: 'Shipping Policy',
-    active: true,
-    destination: '/cart',
   },
 ];
 
@@ -1361,7 +1342,7 @@ const LoadingState: React.FC<{ message?: string }> = ({
 }) => (
   <div className="p-4 space-y-5" aria-busy="true" aria-live="polite">
     <div className="h-40 rounded-2xl bg-neutral-200/70 animate-pulse" />
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+    <div className="grid grid-cols-2 gap-3.5">
       {Array.from({ length: 6 }).map((_, idx) => (
         <div
           key={idx}
@@ -2039,7 +2020,7 @@ const HeroBannerSection: React.FC = () => {
                   type="button"
                   onClick={nextSlide}
                   aria-label="Next banner"
-                  className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
+                  className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -3022,7 +3003,7 @@ const ProductDetailPage: React.FC<{ itemGroupId: string }> = ({ itemGroupId }) =
  * ============================================================================
  */
 
-const CartPage: React.FC<{ hideCheckout?: boolean }> = ({ hideCheckout = false }) => {
+const CartPage: React.FC<{ hideCheckout?: boolean; hideSummary?: boolean }> = ({ hideCheckout = false, hideSummary = false }) => {
   const { navigate } = useAppRouter();
   const { cart, cartSubtotal, updateCartQuantity, removeFromCart } = useStore();
 
@@ -3141,7 +3122,7 @@ const CartPage: React.FC<{ hideCheckout?: boolean }> = ({ hideCheckout = false }
       </div>
 
       {/* Cart Summary Card */}
-      <div className="rounded-2xl bg-white border border-neutral-200/80 p-4 space-y-3 shadow-2xs">
+      {!hideSummary && <div className="rounded-2xl bg-white border border-neutral-200/80 p-4 space-y-3 shadow-2xs">
         <h3 className="text-sm font-bold text-neutral-900">Order Summary</h3>
         <div className="space-y-2 text-sm">
           <div className="flex items-center justify-between text-neutral-600">
@@ -3152,12 +3133,12 @@ const CartPage: React.FC<{ hideCheckout?: boolean }> = ({ hideCheckout = false }
           </div>
           <div className="flex items-center justify-between text-neutral-600">
             <span>Shipping Cost</span>
-            <span className="font-semibold text-emerald-700">FREE</span>
+            <span className="font-medium text-neutral-600">To be confirmed</span>
           </div>
           <div className="pt-2.5 border-t border-neutral-100 flex items-center justify-between">
             <span className="font-bold text-neutral-900">Total</span>
             <span className="text-base font-bold text-neutral-900">
-              {formatAmount(cartSubtotal, displayCurrency)}
+              Subtotal + shipping to be confirmed
             </span>
           </div>
         </div>
@@ -3170,7 +3151,7 @@ const CartPage: React.FC<{ hideCheckout?: boolean }> = ({ hideCheckout = false }
           Checkout
           <ArrowRight className="w-4 h-4" />
         </button>)}
-      </div>
+      </div>}
     </div>
   );
 };
@@ -3290,6 +3271,11 @@ const CheckoutPage: React.FC = () => {
       return;
     }
 
+    if (!/^\d{8,15}$/.test(STORE_CONFIG.whatsappNumber)) {
+      showToast('Store WhatsApp destination is not configured. Order handoff is unavailable.');
+      return;
+    }
+
     // Validate Cart & Variant Availability against live products if loaded
     if (products.length > 0) {
       for (const item of cart) {
@@ -3336,8 +3322,8 @@ const CheckoutPage: React.FC = () => {
       '',
       `*Payment Method:* ${currentGroup!.label} — ${currentMethod!.label}`,
       `*Subtotal:* ${formatAmount(cartSubtotal, displayCurrency)}`,
-      `*Shipping Cost:* FREE`,
-      `*Order Total:* ${formatAmount(cartSubtotal, displayCurrency)}`
+      `*Shipping Cost:* To be confirmed by the store`,
+      `*Order Total:* Subtotal + shipping (to be confirmed)`
     );
 
     const whatsappMessage = lines.join('\n');
@@ -3364,8 +3350,8 @@ const CheckoutPage: React.FC = () => {
       },
       items: [...cart],
       subtotal: cartSubtotal,
-      shippingCost: 'FREE',
-      total: cartSubtotal,
+      shippingCost: null,
+      total: null,
       currency: displayCurrency,
       whatsappUrl,
       whatsappMessage,
@@ -3818,17 +3804,12 @@ const OrderSuccessPage: React.FC = () => {
             </div>
             <div className="flex justify-between text-neutral-600">
               <span>Shipping</span>
-              <span className="font-semibold text-emerald-700">
-                Free Shipping
-              </span>
+              <span className="font-medium text-neutral-600">To be confirmed</span>
             </div>
             <div className="flex justify-between font-bold text-neutral-900 pt-1">
               <span>Total</span>
               <span>
-                {formatAmount(
-                  lastOrderSummary.total,
-                  lastOrderSummary.currency
-                )}
+                {lastOrderSummary.total === null ? 'To be confirmed' : formatAmount(lastOrderSummary.total, lastOrderSummary.currency)}
               </span>
             </div>
           </div>
@@ -4191,35 +4172,35 @@ const ProfilePage: React.FC = () => {
             </span>
           </div>
 
-          <div className="flex items-center justify-between py-2 border-b border-neutral-100">
-            <span className="text-neutral-500">Store WhatsApp</span>
-            <a
-              href={`https://wa.me/${STORE_CONFIG.whatsappNumber}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-semibold text-neutral-900 hover:underline"
-            >
-              <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />+
-              {STORE_CONFIG.whatsappNumber}
-            </a>
-          </div>
+          {STORE_CONFIG.whatsappNumber && (
+            <div className="flex items-center justify-between py-2 border-b border-neutral-100">
+              <span className="text-neutral-500">Store WhatsApp</span>
+              <a href={`https://wa.me/${STORE_CONFIG.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-neutral-900 hover:underline">
+                <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+                {STORE_CONFIG.whatsappNumber}
+              </a>
+            </div>
+          )}
 
           <div className="flex items-center justify-between py-2 border-b border-neutral-100">
             <span className="text-neutral-500">Shipping Policy</span>
-            <span className="font-semibold text-emerald-700">
-              {STORE_CONFIG.shippingPolicy}
-            </span>
+            <span className="font-medium text-neutral-600">{STORE_CONFIG.shippingPolicy}</span>
           </div>
 
-          <div className="py-1.5">
-            <span className="text-neutral-500 block mb-0.5">Service Hours</span>
-            <span className="text-neutral-800">{STORE_CONFIG.serviceHours}</span>
-          </div>
+          {STORE_CONFIG.serviceHours && (
+            <div className="py-1.5">
+              <span className="text-neutral-500 block mb-0.5">Service Hours</span>
+              <span className="text-neutral-800">{STORE_CONFIG.serviceHours}</span>
+            </div>
+          )}
 
-          <div className="py-1.5">
-            <span className="text-neutral-500 block mb-0.5">Store Info</span>
-            <span className="text-neutral-800">{STORE_CONFIG.storeLocation}</span>
-          </div>
+          {STORE_CONFIG.storeLocation && (
+            <div className="py-1.5">
+              <span className="text-neutral-500 block mb-0.5">Store Info</span>
+              <span className="text-neutral-800">{STORE_CONFIG.storeLocation}</span>
+            </div>
+          )}
+
 
           <div className="pt-2 border-t border-neutral-100 flex items-center justify-between text-neutral-400">
             <span className="inline-flex items-center gap-1">
@@ -4254,7 +4235,7 @@ const CartRightSheet: React.FC = () => {
           <button type="button" aria-label="Close cart panel" className="absolute inset-0 bg-neutral-950/50 backdrop-blur-[2px] pointer-events-auto" />
         </Dialog.Overlay>
         <Dialog.Content asChild>
-          <aside className="absolute top-0 right-0 h-full w-full md:w-[400px] max-w-full bg-white text-neutral-900 shadow-2xl flex flex-col overflow-hidden pointer-events-auto" style={{ height: '100%', zIndex: designSystem.overlay.zIndex.panel }}>
+          <aside className="absolute top-0 right-0 h-full w-full md:w-[400px] max-w-full bg-white text-neutral-900 shadow-2xl flex flex-col overflow-hidden pointer-events-auto animate-right-sheet-in" style={{ height: '100%', zIndex: designSystem.overlay.zIndex.panel }}>
             <header className="shrink-0 h-14 px-4 border-b border-neutral-200 flex items-center justify-between">
               <Dialog.Title asChild>
                 <h2 className="text-base font-semibold">Your Cart <span className="text-xs font-normal text-neutral-500">({cart.reduce((sum, item) => sum + item.quantity, 0)})</span></h2>
@@ -4265,7 +4246,7 @@ const CartRightSheet: React.FC = () => {
             </header>
             <Dialog.Description className="sr-only">Shopping cart quick access panel. Review items and continue to checkout.</Dialog.Description>
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
-              <CartPage hideCheckout />
+              <CartPage hideCheckout hideSummary />
             </div>
             <footer className="shrink-0 border-t border-neutral-200 bg-white p-4 space-y-3">
               <div className="flex items-center justify-between text-sm"><span className="text-neutral-500">Subtotal</span><strong>{formatAmount(cartSubtotal, currency)}</strong></div>
