@@ -1,9 +1,7 @@
 name: Deploy GitHub Pages
 
 on:
-  push:
-    branches:
-      - main
+  # Deployment is intentionally manual; merging to main must not publish automatically.
   workflow_dispatch:
 
 permissions:
