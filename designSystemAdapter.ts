@@ -38,4 +38,8 @@ export function resolveAppRoute(rawPath:string):AppRoute {
  return {name:'not-found',path:pathname};
 }
 export function getRouteDefinition(name:RouteName):RouteDefinition { const route=routeRegistry.find(item=>item.name===name); if(!route)throw new Error(`Route "${name}" is missing from designSystem.json.`); return route; }
-export function getLayoutDefinition(layout:LayoutName) { return layout==='main'?designSystem.layout.mainLayout:designSystem.layout.standaloneLayout; }
+export function getLayoutDefinition(layout: 'main'): DesignSystemConfig['layout']['mainLayout'];
+export function getLayoutDefinition(layout: 'standalone'): DesignSystemConfig['layout']['standaloneLayout'];
+export function getLayoutDefinition(layout: LayoutName) {
+ return layout === 'main' ? designSystem.layout.mainLayout : designSystem.layout.standaloneLayout;
+}
