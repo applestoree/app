@@ -2,14 +2,18 @@ import rawDesignSystem from './designSystem.json';
 
 type LayoutName = 'main' | 'standalone';
 export type RouteName = 'home' | 'shop' | 'profile' | 'cart' | 'notification' | 'product' | 'checkout' | 'order-success' | 'not-found';
-export interface AppRoute { name: RouteName; path?: string; id?: string; category?: string; }
+export type AppRoute =
+ | { name: 'home' | 'profile' | 'cart' | 'notification' | 'checkout' | 'order-success' }
+ | { name: 'shop'; category?: string }
+ | { name: 'product'; id: string }
+ | { name: 'not-found'; path: string };
 interface RouteDefinition { path: string; name: RouteName; page: string; layout: LayoutName; navigation: boolean; }
 interface DesignSystemConfig {
  designSystem: { name: string; version: string; runtime: { strategy: string; source: string; adapter: string } };
  viewport: { minWidth: string; maxWidth: string; width: string; minHeight: string };
  theme: { color: Record<string,string>; typography: { fontFamily: string; fallback: string[] }; radius: Record<string,string>; spacing: Record<string,string> };
  layout: { mainLayout: { header: boolean; content: boolean; bottomNavigation: boolean }; standaloneLayout: { header: boolean; content: boolean; bottomNavigation: boolean; bottomAction: boolean | 'optional' } };
- navigation: { bottomNavigation: { enabled: boolean; items: Array<{ id: string; label: string; icon: string; route: string; badge?: string }> } };
+ navigation: { bottomNavigation: { enabled: boolean; maxWidth: string; items: Array<{ id: string; label: string; icon: string; route: string; badge?: string }> } };
  components: { Header: { defaultHeight: string; spaciousHeight: string }; BottomNavigation: { iconSize: string; labelSize: string }; ProductCard: { variants: Record<string,{imageAspectRatio:string}> }; ProductGrid: { columns: {mobile:number;tablet:number;desktop:number}; gap:string } };
  routes: RouteDefinition[];
 }
