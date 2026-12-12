@@ -34,7 +34,7 @@ export function resolveAppRoute(rawPath:string):AppRoute {
  if(routeRegistry.some(route=>route.name==='product')&&pathname.startsWith('/product/')) { const id=decodeURIComponent(pathname.slice('/product/'.length)); if(id)return {name:'product',id}; }
  const match=routeRegistry.find(route=>route.path===pathname);
  if(match?.name==='shop')return {name:'shop',category:params.get('category')||undefined};
- if(match)return {name:match.name};
+ if(match)return {name:match.name} as AppRoute;
  return {name:'not-found',path:pathname};
 }
 export function getRouteDefinition(name:RouteName):RouteDefinition { const route=routeRegistry.find(item=>item.name===name); if(!route)throw new Error(`Route "${name}" is missing from designSystem.json.`); return route; }
