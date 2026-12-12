@@ -1,8 +1,7 @@
-
 {
   "designSystem": {
     "name": "Online Store",
-    "version": "1.2.0",
+    "version": "2.0.0",
     "description": "Mobile-first single-store ecommerce design system",
     "platform": "Web",
     "framework": {
@@ -19,7 +18,13 @@
       "consistent-design",
       "accessible",
       "performance-focused"
-    ]
+    ],
+    "runtime": {
+      "strategy": "hybrid",
+      "source": "designSystem.json",
+      "adapter": "designSystemAdapter.ts",
+      "validation": "runtime"
+    }
   },
   "application": {
     "name": "Online Store",
@@ -67,17 +72,21 @@
       ],
       "header": true,
       "content": true,
-      "bottomNavigation": true
+      "bottomNavigation": true,
+      "bottomAction": false
     },
     "standaloneLayout": {
       "id": "StandaloneLayout",
       "description": "Independent page layout without main navigation",
       "structure": [
-        "Content"
+        "Header",
+        "Content",
+        "BottomAction"
       ],
-      "header": false,
+      "header": true,
       "content": true,
-      "bottomNavigation": false
+      "bottomNavigation": false,
+      "bottomAction": "optional"
     }
   },
   "theme": {
@@ -149,7 +158,7 @@
       "bottomNavigation": true
     },
     "standaloneLayout": {
-      "header": false,
+      "header": true,
       "bottomNavigation": false
     },
     "bottomNavigation": {
@@ -176,6 +185,22 @@
           "active": "route"
         },
         {
+          "id": "cart",
+          "label": "Cart",
+          "icon": "shopping-cart",
+          "route": "/cart",
+          "active": "route",
+          "badge": "cartCount"
+        },
+        {
+          "id": "notification",
+          "label": "Notification",
+          "icon": "bell",
+          "route": "/notification",
+          "active": "route",
+          "badge": "unreadCount"
+        },
+        {
           "id": "profile",
           "label": "Profile",
           "icon": "user-round",
@@ -188,7 +213,8 @@
   "components": {
     "Header": {
       "enabled": true,
-      "height": "56px",
+      "defaultHeight": "56px",
+      "spaciousHeight": "72px",
       "position": "static",
       "showLogo": true,
       "showCart": true,
@@ -205,8 +231,8 @@
       "background": "#FFFFFF",
       "borderTop": true,
       "itemsAlignment": "space-around",
-      "iconSize": "22px",
-      "labelSize": "12px"
+      "iconSize": "20px",
+      "labelSize": "11px"
     },
     "BottomAction": {
       "enabled": true,
@@ -219,18 +245,29 @@
     },
     "ProductCard": {
       "layout": "vertical",
+      "variants": {
+        "standard": {
+          "imageAspectRatio": "1:1"
+        },
+        "featured": {
+          "imageAspectRatio": "16:10"
+        }
+      },
       "showImage": true,
       "showTitle": true,
       "showPrice": true,
       "showColor": true,
-      "showWishlist": true,
-      "imageAspectRatio": "1:1"
+      "showWishlist": true
     },
     "ProductGrid": {
       "columns": {
         "mobile": 2,
         "tablet": 3,
-        "desktop": 3
+        "desktop": 4
+      },
+      "breakpoints": {
+        "tablet": "640px",
+        "desktop": "768px"
       },
       "gap": "12px"
     },
@@ -254,73 +291,67 @@
   "routes": [
     {
       "path": "/",
-      "name": "Home",
+      "name": "home",
+      "page": "HomePage",
       "layout": "main",
       "navigation": true
     },
     {
       "path": "/shop",
-      "name": "Shop",
+      "name": "shop",
+      "page": "ShopPage",
+      "layout": "main",
+      "navigation": true,
+      "queryParams": [
+        "category"
+      ]
+    },
+    {
+      "path": "/profile",
+      "name": "profile",
+      "page": "ProfilePage",
       "layout": "main",
       "navigation": true
     },
     {
-      "path": "/search",
-      "name": "Search",
-      "layout": "standalone",
-      "navigation": false
+      "path": "/cart",
+      "name": "cart",
+      "page": "CartPage",
+      "layout": "main",
+      "navigation": true
+    },
+    {
+      "path": "/notification",
+      "name": "notification",
+      "page": "NotificationPage",
+      "layout": "main",
+      "navigation": true
     },
     {
       "path": "/product/:id",
-      "name": "ProductDetail",
-      "layout": "standalone",
-      "navigation": false
-    },
-    {
-      "path": "/wishlist",
-      "name": "Wishlist",
-      "layout": "standalone",
-      "navigation": false
-    },
-    {
-      "path": "/cart",
-      "name": "Cart",
+      "name": "product",
+      "page": "ProductDetailPage",
       "layout": "standalone",
       "navigation": false
     },
     {
       "path": "/checkout",
-      "name": "Checkout",
+      "name": "checkout",
+      "page": "CheckoutPage",
       "layout": "standalone",
       "navigation": false
     },
     {
-      "path": "/orders",
-      "name": "Orders",
+      "path": "/order-success",
+      "name": "order-success",
+      "page": "OrderSuccessPage",
       "layout": "standalone",
       "navigation": false
     },
     {
-      "path": "/orders/:id",
-      "name": "OrderDetail",
-      "layout": "standalone",
-      "navigation": false
-    },
-    {
-      "path": "/profile",
-      "name": "Profile",
-      "layout": "main",
-      "navigation": true
-    },
-    {
-      "path": "/login",
-      "name": "Login",
-      "layout": "standalone",
-      "navigation": false
-    },
-    {
-      "path": "/register",
-      "name": "Register",
+      "path": "*",
+      "name": "not-found",
+      "page": "NotFoundPage",
       "layout": "standalone",
       "navigation": false
     }
@@ -390,19 +421,18 @@
   "checkout": {
     "enabled": true,
     "currency": "MYR",
-    "priceValidation": "backend-authoritative",
-    "shippingValidation": "backend-authoritative",
-    "discountValidation": "backend-authoritative"
+    "priceValidation": "client-display-only",
+    "shippingValidation": "not-verified",
+    "discountValidation": "not-verified",
+    "submission": "WhatsApp handoff",
+    "backendChanges": false
   },
   "authentication": {
-    "enabled": true,
-    "type": "custom",
-    "provider": "Supabase Edge Functions",
+    "enabled": false,
+    "type": "guest",
+    "provider": null,
     "supabaseAuth": false,
-    "routes": [
-      "/login",
-      "/register"
-    ]
+    "routes": []
   },
   "responsive": {
     "breakpoints": {
@@ -432,11 +462,11 @@
     "avoidUnnecessaryRerenders": true
   },
   "pwa": {
-    "enabled": true,
-    "installable": true,
-    "serviceWorker": true,
-    "offlineFallback": true,
-    "manifest": true
+    "enabled": false,
+    "installable": "not-verified",
+    "serviceWorker": "not-verified",
+    "offlineFallback": "not-verified",
+    "manifest": "not-verified"
   },
   "constraints": {
     "singleStoreOnly": true,
@@ -450,6 +480,8 @@
     "noOverlayBottomNavigation": true,
     "noLivechat": true,
     "preserveExistingFeatures": true,
-    "doNotModifyBackendWithoutApproval": true
+    "doNotModifyBackendWithoutApproval": true,
+    "authenticationMode": "guest",
+    "noClaimsOfBackendValidation": true
   }
 }
