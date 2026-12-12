@@ -8,6 +8,7 @@ import React, {
   useRef,
 } from 'react';
 import { createPortal } from 'react-dom';
+import * as Dialog from '@radix-ui/react-dialog';
 import {
   Home as HomeIcon,
   ShoppingBag,
@@ -4234,65 +4235,40 @@ const CartRightSheet: React.FC = () => {
   const { activeOverlay, closeOverlay } = useOverlay();
   const { navigate } = useAppRouter();
   const { cart, cartSubtotal } = useStore();
-  const panelRef = useRef<HTMLElement | null>(null);
-  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
   const isOpen = activeOverlay === 'right-sheet';
-
-  useEffect(() => {
-    if (!isOpen) return;
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    const scrollY = window.scrollY;
-    document.body.style.overflow = 'hidden';
-    closeButtonRef.current?.focus();
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        closeOverlay();
-        return;
-      }
-      if (event.key === 'Tab' && panelRef.current) {
-        const nodes = Array.from(panelRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        ));
-        if (!nodes.length) return;
-        const first = nodes[0];
-        const last = nodes[nodes.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-      window.scrollTo({ top: scrollY, behavior: 'auto' });
-      previousFocusRef.current?.focus?.();
-    };
-  }, [isOpen, closeOverlay]);
-
   if (!isOpen) return null;
   const currency = cart[0]?.currency || 'MYR';
+
   return createPortal(
-    <div className="fixed inset-0 pointer-events-none" style={{ zIndex: designSystem.overlay.zIndex.backdrop }}>
-      <button type="button" aria-label="Close cart panel" onClick={closeOverlay} className="absolute inset-0 bg-neutral-950/50 backdrop-blur-[2px] pointer-events-auto" />
-      <aside ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="right-sheet-cart-title" className="absolute top-0 right-0 h-full w-full md:w-[400px] max-w-full bg-white text-neutral-900 shadow-2xl flex flex-col overflow-hidden pointer-events-auto" style={{ height: '100%', zIndex: designSystem.overlay.zIndex.panel }}>
-        <header className="shrink-0 h-14 px-4 border-b border-neutral-200 flex items-center justify-between">
-          <h2 id="right-sheet-cart-title" className="text-base font-semibold">Your Cart <span className="text-xs font-normal text-neutral-500">({cart.reduce((sum, item) => sum + item.quantity, 0)})</span></h2>
-          <button ref={closeButtonRef} type="button" onClick={closeOverlay} aria-label="Close cart" className="w-11 h-11 rounded-xl flex items-center justify-center hover:bg-neutral-100"><X className="w-5 h-5" /></button>
-        </header>
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
-          <CartPage hideCheckout />
-        </div>
-        <footer className="shrink-0 border-t border-neutral-200 bg-white p-4 space-y-3">
-          <div className="flex items-center justify-between text-sm"><span className="text-neutral-500">Subtotal</span><strong>{formatAmount(cartSubtotal, currency)}</strong></div>
-          <button type="button" disabled={cart.length === 0} onClick={() => { closeOverlay(); navigate('/checkout'); }} className="w-full h-12 rounded-xl bg-neutral-900 text-white text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
-            Checkout <ArrowRight className="w-4 h-4" />
-          </button>
-        </footer>
-      </aside>
-    </div>,
+    <Dialog.Root open={isOpen} onOpenChange={(open) => { if (!open) closeOverlay(); }}>
+      <div className="fixed inset-0 pointer-events-none" style={{ zIndex: designSystem.overlay.zIndex.backdrop }}>
+        <Dialog.Overlay asChild>
+          <button type="button" aria-label="Close cart panel" className="absolute inset-0 bg-neutral-950/50 backdrop-blur-[2px] pointer-events-auto" />
+        </Dialog.Overlay>
+        <Dialog.Content asChild>
+          <aside className="absolute top-0 right-0 h-full w-full md:w-[400px] max-w-full bg-white text-neutral-900 shadow-2xl flex flex-col overflow-hidden pointer-events-auto" style={{ height: '100%', zIndex: designSystem.overlay.zIndex.panel }}>
+            <header className="shrink-0 h-14 px-4 border-b border-neutral-200 flex items-center justify-between">
+              <Dialog.Title asChild>
+                <h2 className="text-base font-semibold">Your Cart <span className="text-xs font-normal text-neutral-500">({cart.reduce((sum, item) => sum + item.quantity, 0)})</span></h2>
+              </Dialog.Title>
+              <Dialog.Close asChild>
+                <button type="button" aria-label="Close cart" className="w-11 h-11 rounded-xl flex items-center justify-center hover:bg-neutral-100"><X className="w-5 h-5" /></button>
+              </Dialog.Close>
+            </header>
+            <Dialog.Description className="sr-only">Shopping cart quick access panel. Review items and continue to checkout.</Dialog.Description>
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+              <CartPage hideCheckout />
+            </div>
+            <footer className="shrink-0 border-t border-neutral-200 bg-white p-4 space-y-3">
+              <div className="flex items-center justify-between text-sm"><span className="text-neutral-500">Subtotal</span><strong>{formatAmount(cartSubtotal, currency)}</strong></div>
+              <button type="button" disabled={cart.length === 0} onClick={() => { closeOverlay(); navigate('/checkout'); }} className="w-full h-12 rounded-xl bg-neutral-900 text-white text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                Checkout <ArrowRight className="w-4 h-4" />
+              </button>
+            </footer>
+          </aside>
+        </Dialog.Content>
+      </div>
+    </Dialog.Root>,
     document.body
   );
 };
