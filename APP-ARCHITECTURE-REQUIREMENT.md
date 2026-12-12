@@ -41,7 +41,7 @@ App
 │
 └── Overlay
     ├── BottomSheet
-    └── RightSidebar
+    └── RightSheet
         └── Cart
             ├── CartHeader
             ├── CartContent
@@ -68,7 +68,7 @@ App
 | `BottomAction` | Area aksi bawah opsional |
 | `Overlay` | Container overlay global |
 | `BottomSheet` | Panel overlay dari bawah |
-| `RightSidebar` | Panel overlay dari kanan |
+| `RightSheet` | Panel overlay dari kanan |
 | `Cart` | Konten keranjang belanja |
 | `CartHeader` | Header keranjang |
 | `CartContent` | Daftar item keranjang |
@@ -177,7 +177,7 @@ Overlay merupakan bagian global dari App dan berada di atas MainLayout maupun St
 ```text
 Overlay
 ├── BottomSheet
-└── RightSidebar
+└── RightSheet
     └── Cart
 ```
 
@@ -189,11 +189,11 @@ Overlay
 4. Overlay berada di atas konten halaman.
 5. Overlay tidak ikut scrolling MainContent.
 6. Body scrolling dikunci ketika overlay terbuka.
-7. BottomSheet dan RightSidebar merupakan komponen overlay terpisah.
+7. BottomSheet dan RightSheet merupakan komponen overlay terpisah.
 
-## 9. RightSidebar Specification
+## 9. RightSheet Specification
 
-RightSidebar digunakan sebagai container untuk Cart.
+RightSheet digunakan sebagai container untuk Cart.
 
 ### 9.1 Responsive Dimensions
 
@@ -210,7 +210,7 @@ RightSidebar digunakan sebagai container untuk Cart.
 ### 9.2 Cart Structure
 
 ```text
-RightSidebar
+RightSheet
 └── Cart
     ├── CartHeader
     ├── CartContent
@@ -361,7 +361,7 @@ body,
   pointer-events: none;
 }
 
-.right-sidebar {
+.right-sheet {
   position: fixed;
   top: 0;
   right: 0;
@@ -370,7 +370,7 @@ body,
 }
 
 @media (max-width: 767px) {
-  .right-sidebar {
+  .right-sheet {
     width: 100%;
   }
 }
@@ -399,9 +399,9 @@ body,
 6. BottomNav hanya tersedia pada MainLayout.
 7. BottomAction hanya tersedia pada StandaloneLayout dan bersifat opsional.
 8. Overlay berada di atas kedua layout.
-9. BottomSheet dan RightSidebar merupakan komponen overlay terpisah.
-10. Cart berada di dalam RightSidebar.
-11. RightSidebar menggunakan ukuran responsif.
+9. BottomSheet dan RightSheet merupakan komponen overlay terpisah.
+10. Cart berada di dalam RightSheet.
+11. RightSheet menggunakan ukuran responsif.
 12. CartContent menjadi area scrollable Cart.
 13. CartHeader dan CartFooter tidak ikut scroll.
 14. Overlay tidak mengubah dimensi layout utama.
@@ -441,10 +441,10 @@ body,
 - [ ] Overlay berada di atas kedua layout.
 - [ ] Overlay tidak mengubah dimensi layout.
 - [ ] BottomSheet dapat ditampilkan sebagai overlay.
-- [ ] RightSidebar dapat ditampilkan sebagai overlay.
+- [ ] RightSheet dapat ditampilkan sebagai overlay.
 - [ ] Body scrolling dikunci ketika overlay terbuka.
 
-### 17.5 RightSidebar Cart
+### 17.5 RightSheet Cart
 
 - [ ] Desktop menggunakan lebar 400px.
 - [ ] Mobile menggunakan lebar 100%.
@@ -468,7 +468,7 @@ body,
 - Navigation mapping.
 - Global Overlay.
 - BottomSheet container.
-- RightSidebar.
+- RightSheet.
 - Cart structure.
 - Responsive sidebar behavior.
 
@@ -493,11 +493,11 @@ body,
 | Route Mapping | v1.0 | Finalized |
 | ProductDetail URL | v1.0 | Finalized |
 | Overlay Architecture | v1.0 | Finalized |
-| RightSidebar Cart | v1.0 | Finalized |
+| RightSheet Cart | v1.0 | Finalized |
 | App Architecture Requirement | v1.1.0 | FINAL |
 
 ### Final Architecture Decision
 
-App menggunakan dua layout utama (`MainLayout` dan `StandaloneLayout`) serta satu Global Overlay container (`Overlay`) yang menampung `BottomSheet` dan `RightSidebar` dengan `Cart`.
+App menggunakan dua layout utama (`MainLayout` dan `StandaloneLayout`) serta satu Global Overlay container (`Overlay`) yang menampung `BottomSheet` dan `RightSheet` dengan `Cart`.
 
 **Implementation Status:** Belum diimplementasikan. Dokumen ini menjadi acuan requirement untuk tahap Technical Specification dan Implementation Plan.
