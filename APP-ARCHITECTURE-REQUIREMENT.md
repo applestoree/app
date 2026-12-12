@@ -742,3 +742,55 @@ body {
 App menggunakan dua layout utama (`MainLayout` dan `StandaloneLayout`) serta satu Global Overlay container (`Overlay`) yang menampung `BottomSheet` dan `RightSheet` dengan `Cart`.
 
 **Implementation Status:** Belum diimplementasikan. Overlay Architecture v1.1 dan Global Layout Rules v1.2 telah difinalisasi sebagai requirement. Dokumen ini menjadi acuan untuk tahap Technical Specification dan Implementation Plan.
+
+
+---
+
+# Architecture Addendum — Design System v2.1.0
+
+**Version:** 1.4.0  
+**Status:** Approved implementation baseline  
+**Precedence:** This addendum supersedes conflicting viewport and overlay placement statements in earlier sections.
+
+## 1. Viewport and Global Layout
+
+The application height contract is 100%, not 100dvh. html, body, #root, and App root use width: 100% and height: 100%. The parent height chain must be complete. App maximum width is 500px, centered horizontally. Body is not the page scrolling region. MainContent is the primary scrolling region and uses flex: 1 1 auto, min-width: 0, min-height: 0, overflow-y: auto, and overscroll-behavior: contain. Header, BottomNavigation, and BottomAction remain in normal flex flow. Do not use viewport height units for App or primary layout height.
+
+## 2. Overlay DOM Placement
+
+The approved placement is React Portal to document.body. Overlay is logically managed by App but rendered outside #root, avoiding clipping and width constraints from the application container.
+
+```text
+document
+└── body
+    ├── #root
+    │   └── App
+    │       └── AppContent
+    └── OverlayPortal
+        └── Overlay
+            ├── Backdrop
+            └── Panel
+                ├── BottomSheet
+                └── RightSheet
+                    └── Cart
+```
+
+## 3. Overlay Concurrency
+
+Only one overlay may be active at a time (exclusive policy). Opening another overlay replaces the active overlay. Route changes close the active overlay. Backdrop click, close control, and Escape dismiss the overlay. Clicking the panel does not dismiss it. Body scroll is locked while open and restored when closed.
+
+## 4. RightSheet
+
+RightSheet height is 100% of the full-screen Overlay. Desktop width is 400px; mobile width is 100%; breakpoint is 768px. CartHeader and CartFooter are non-scrolling. CartContent is the only internal scrolling region. No viewport height unit is used for RightSheet height.
+
+## 5. Cart Access and Identity
+
+Cart remains available through both the /cart route and RightSheet quick access. Both views use one shared cart state and the existing trx_cart LocalStorage key. Canonical item identity is the tuple product_id, selected_color, and selected_size. Legacy data is migrated backward-compatibly. Existing variant IDs may remain as API references but are not the sole identity key.
+
+## 6. Design System Source of Truth
+
+designSystem.json v2.1.0 is the source of truth for design tokens, viewport, layout, navigation, routes, overlay, RightSheet, cart contract, component dimensions, accessibility, motion, UI Kit policy, and runtime validation. designSystemAdapter.ts provides typed runtime access and validates required configuration and cross-section invariants.
+
+## 7. Integration Boundary
+
+The approved implementation target is main using selective recovery from feat/design-system-v2. The feature branch must not be merged wholesale. Backend and Supabase resources remain unchanged. Production deployment and merge to main require separate authorization.

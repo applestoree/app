@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/applestoree/app/blob/main/schemas/designSystem.schema.json",
+  "title": "Shoply Design System v2.1.0",
+  "type": "object",
+  "required": [
+    "designSystem",
+    "application",
+    "viewport",
+    "layout",
+    "theme",
+    "navigation",
+    "components",
+    "routes",
+    "product",
+    "cart",
+    "overlay",
+    "rightSheet",
+    "uiKit",
+    "runtime"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "designSystem": {
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "runtime"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "const": "2.1.0"
+        },
+        "runtime": {
+          "type": "object",
+          "required": [
+            "strategy",
+            "source",
+            "adapter"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "viewport": {
+      "type": "object",
+      "required": [
+        "minWidth",
+        "maxWidth",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "minWidth": {
+          "type": "string"
+        },
+        "maxWidth": {
+          "const": "500px"
+        },
+        "width": {
+          "const": "100%"
+        },
+        "height": {
+          "const": "100%"
+        }
+      },
+      "additionalProperties": true
+    },
+    "layout": {
+      "type": "object",
+      "required": [
+        "root",
+        "body",
+        "app",
+        "mainContent",
+        "mainLayout",
+        "standaloneLayout"
+      ],
+      "properties": {
+        "root": {
+          "type": "object",
+          "required": [
+            "width",
+            "height",
+            "position"
+          ],
+          "properties": {
+            "width": {
+              "const": "100%"
+            },
+            "height": {
+              "const": "100%"
+            }
+          }
+        },
+        "mainContent": {
+          "type": "object",
+          "required": [
+            "flex",
+            "minWidth",
+            "minHeight",
+            "overflowY"
+          ],
+          "properties": {
+            "minHeight": {
+              "const": 0
+            },
+            "overflowY": {
+              "const": "auto"
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "theme": {
+      "type": "object",
+      "required": [
+        "color",
+        "typography",
+        "radius",
+        "spacing",
+        "shadow"
+      ],
+      "properties": {
+        "color": {
+          "type": "object",
+          "required": [
+            "primary",
+            "background",
+            "surface",
+            "foreground",
+            "border"
+          ]
+        },
+        "typography": {
+          "type": "object",
+          "required": [
+            "fontFamily",
+            "fallback",
+            "scale"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "navigation": {
+      "type": "object",
+      "required": [
+        "bottomNavigation"
+      ],
+      "properties": {
+        "bottomNavigation": {
+          "type": "object",
+          "required": [
+            "enabled",
+            "items"
+          ],
+          "properties": {
+            "items": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "components": {
+      "type": "object",
+      "required": [
+        "Header",
+        "BottomNavigation",
+        "ProductCard",
+        "ProductGrid",
+        "Button",
+        "Input",
+        "SearchBar",
+        "Icon"
+      ],
+      "properties": {
+        "ProductGrid": {
+          "type": "object",
+          "required": [
+            "columns"
+          ],
+          "properties": {
+            "columns": {
+              "type": "object",
+              "properties": {
+                "mobile": {
+                  "const": 2
+                },
+                "tablet": {
+                  "const": 2
+                },
+                "desktop": {
+                  "const": 2
+                }
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "routes": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "name",
+          "page",
+          "layout",
+          "navigation"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "page": {
+            "type": "string"
+          },
+          "layout": {
+            "enum": [
+              "main",
+              "standalone"
+            ]
+          },
+          "navigation": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "product": {
+      "type": "object",
+      "required": [
+        "endpoint",
+        "method",
+        "grouping",
+        "variant"
+      ],
+      "properties": {
+        "endpoint": {
+          "const": "https://axednjikcambzbkxyqpp.supabase.co/functions/v1/app-get-products"
+        },
+        "method": {
+          "const": "GET"
+        }
+      },
+      "additionalProperties": true
+    },
+    "cart": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "persist",
+        "storage",
+        "access",
+        "state",
+        "itemIdentity",
+        "quantity"
+      ],
+      "properties": {
+        "storage": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "const": "trx_cart"
+            }
+          }
+        },
+        "itemIdentity": {
+          "const": [
+            "product_id",
+            "selected_color",
+            "selected_size"
+          ]
+        },
+        "state": {
+          "type": "object",
+          "properties": {
+            "sourceOfTruth": {
+              "const": "shared-cart-state"
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "overlay": {
+      "type": "object",
+      "required": [
+        "architecture",
+        "portalTarget",
+        "zIndex",
+        "concurrency",
+        "dismiss",
+        "bodyScroll",
+        "accessibility"
+      ],
+      "properties": {
+        "architecture": {
+          "const": "react-portal"
+        },
+        "portalTarget": {
+          "const": "document.body"
+        },
+        "concurrency": {
+          "const": "exclusive"
+        },
+        "zIndex": {
+          "type": "object",
+          "required": [
+            "backdrop",
+            "panel"
+          ],
+          "properties": {
+            "backdrop": {
+              "type": "integer"
+            },
+            "panel": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "rightSheet": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "height",
+        "width",
+        "panel",
+        "cart"
+      ],
+      "properties": {
+        "height": {
+          "const": "100%"
+        },
+        "width": {
+          "type": "object",
+          "properties": {
+            "desktop": {
+              "const": "400px"
+            },
+            "mobile": {
+              "const": "100%"
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "uiKit": {
+      "type": "object",
+      "required": [
+        "framework",
+        "styling",
+        "componentFoundation",
+        "interactionPrimitives",
+        "icons"
+      ]
+    },
+    "runtime": {
+      "type": "object",
+      "required": [
+        "adapter",
+        "validation"
+      ]
+    }
+  },
+  "additionalProperties": true
+}

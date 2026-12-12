@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+/* Tailwind utility bridge: runtime values are supplied only by designSystem.json. */
+@theme static {
+  --font-sans: var(--ds-font-family);
+  --spacing: var(--ds-spacing-xs);
+  --text-xs: var(--ds-font-size-xs);
+  --text-sm: var(--ds-font-size-sm);
+  --text-base: var(--ds-font-size-base);
+  --text-lg: var(--ds-font-size-lg);
+  --text-xl: var(--ds-font-size-xl);
+  --text-2xl: var(--ds-font-size-2xl);
+  --text-3xl: var(--ds-font-size-3xl);
+  --radius-sm: var(--ds-radius-sm);
+  --radius-md: var(--ds-radius-md);
+  --radius-lg: var(--ds-radius-lg);
+  --radius-xl: var(--ds-radius-xl);
+  --radius-2xl: var(--ds-radius-xl);
+  --shadow-2xs: var(--ds-shadow-sm);
+  --shadow-xs: var(--ds-shadow-sm);
+  --shadow-sm: var(--ds-shadow-sm);
+  --shadow-md: var(--ds-shadow-md);
+  --shadow-lg: var(--ds-shadow-lg);
+  --shadow-xl: var(--ds-shadow-lg);
+  --shadow-2xl: var(--ds-shadow-lg);
+  --color-white: var(--ds-color-surface);
+  --color-neutral-50: var(--ds-color-surface-secondary);
+  --color-neutral-100: var(--ds-color-surface-secondary);
+  --color-neutral-200: var(--ds-color-border);
+  --color-neutral-300: var(--ds-color-border);
+  --color-neutral-400: var(--ds-color-muted);
+  --color-neutral-500: var(--ds-color-muted);
+  --color-neutral-600: var(--ds-color-muted);
+  --color-neutral-700: var(--ds-color-secondary-foreground);
+  --color-neutral-800: var(--ds-color-foreground);
+  --color-neutral-900: var(--ds-color-foreground);
+  --color-neutral-950: var(--ds-color-foreground);
+  --color-blue-600: var(--ds-color-primary);
+  --color-blue-700: var(--ds-color-primary);
+  --color-emerald-50: var(--ds-color-surface-secondary);
+  --color-emerald-200: var(--ds-color-border);
+  --color-emerald-600: var(--ds-color-success);
+  --color-emerald-700: var(--ds-color-success);
+  --color-red-50: var(--ds-color-surface-secondary);
+  --color-red-400: var(--ds-color-danger);
+  --color-red-500: var(--ds-color-danger);
+  --color-red-600: var(--ds-color-danger);
+  --color-amber-400: var(--ds-color-warning);
+  --color-amber-500: var(--ds-color-warning);
+}
+
+:root {
+  font-family: var(--ds-font-family, "Plus Jakarta Sans", Inter, system-ui, sans-serif);
+  color: var(--ds-color-foreground, #111827);
+  background: var(--ds-color-background, #ffffff);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: light;
+  --ds-font-size-xs: 12px;
+  --ds-font-size-sm: 14px;
+  --ds-font-size-base: 16px;
+  --ds-font-size-lg: 18px;
+  --ds-font-size-xl: 20px;
+  --ds-font-size-2xl: 24px;
+  --ds-font-size-3xl: 30px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  min-width: 320px;
+  margin: 0;
+}
+
+body,
+#root {
+  overflow: hidden;
+}
+
+#root {
+  position: relative;
+}
+
+body {
+  color: var(--ds-color-foreground, #111827);
+  background: var(--ds-color-background, #ffffff);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ds-color-primary, #2563eb);
+  outline-offset: 2px;
+}
+
+.animate-right-sheet-in {
+  animation: right-sheet-in var(--ds-motion-emphasized, 240ms) var(--ds-motion-easing, ease-out) both;
+}
+
+@keyframes right-sheet-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
