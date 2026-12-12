@@ -2999,7 +2999,7 @@ const ProductDetailPage: React.FC<{ itemGroupId: string }> = ({ itemGroupId }) =
 
 /**
  * ============================================================================
- * 13. CART PAGE (DETAILED CART + FREE SHIPPING + LOCALSTORAGE PERSISTENCE)
+ * 13. CART PAGE (DETAILED CART + SHIPPING CONFIRMATION + LOCALSTORAGE PERSISTENCE)
  * ============================================================================
  */
 
