@@ -27,4 +27,5 @@ test('cart, overlay, and accessibility contracts remain intact', () => {
   assert.equal(designSystem.overlay.concurrency, 'exclusive');
   assert.equal(designSystem.overlay.portalTarget, 'document.body');
   assert.equal(designSystem.accessibility.minimumTouchTarget, '44px');
+  assert.equal(designSystem.components.Button.primaryColor, designSystem.theme.color.foreground);
 });
