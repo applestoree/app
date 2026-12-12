@@ -1482,7 +1482,7 @@ const ProductCard: React.FC<{
             type="button"
             onClick={handleWishlistClick}
             aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-            className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs border border-neutral-200/70 flex items-center justify-center text-neutral-700 hover:text-red-500 transition-colors shadow-xs"
+            className="absolute top-3 right-3 w-11 h-11 rounded-full bg-white/90 backdrop-blur-xs border border-neutral-200/70 flex items-center justify-center text-neutral-700 hover:text-red-500 transition-colors shadow-xs"
           >
             <Heart
               className={`w-4 h-4 ${
@@ -1553,7 +1553,7 @@ const ProductCard: React.FC<{
           type="button"
           onClick={handleWishlistClick}
           aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-          className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-xs border border-neutral-200/70 flex items-center justify-center text-neutral-700 hover:text-red-500 transition-colors"
+          className="absolute top-2.5 right-2.5 w-11 h-11 rounded-full bg-white/90 backdrop-blur-xs border border-neutral-200/70 flex items-center justify-center text-neutral-700 hover:text-red-500 transition-colors"
         >
           <Heart
             className={`w-4 h-4 ${
@@ -2031,7 +2031,7 @@ const HeroBannerSection: React.FC = () => {
                   type="button"
                   onClick={prevSlide}
                   aria-label="Previous banner"
-                  className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
+                  className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -3083,7 +3083,7 @@ const CartPage: React.FC<{ hideCheckout?: boolean }> = ({ hideCheckout = false }
                     type="button"
                     onClick={() => removeFromCart(getCartItemIdentity(item))}
                     aria-label={`Remove ${item.title} from cart`}
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0"
+                    className="w-11 h-11 rounded-lg flex items-center justify-center text-neutral-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -3115,7 +3115,7 @@ const CartPage: React.FC<{ hideCheckout?: boolean }> = ({ hideCheckout = false }
                         updateCartQuantity(getCartItemIdentity(item), item.quantity - 1)
                       }
                       aria-label="Decrease quantity"
-                      className="w-8 h-8 flex items-center justify-center text-neutral-700 disabled:opacity-35"
+                      className="w-11 h-11 flex items-center justify-center text-neutral-700 disabled:opacity-35"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
@@ -3128,7 +3128,7 @@ const CartPage: React.FC<{ hideCheckout?: boolean }> = ({ hideCheckout = false }
                         updateCartQuantity(getCartItemIdentity(item), item.quantity + 1)
                       }
                       aria-label="Increase quantity"
-                      className="w-8 h-8 flex items-center justify-center text-neutral-700"
+                      className="w-11 h-11 flex items-center justify-center text-neutral-700"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -4013,7 +4013,7 @@ const NotificationPage: React.FC = () => {
                 type="button"
                 onClick={() => setSelectedNotification(null)}
                 aria-label="Close notification detail"
-                className="w-8 h-8 rounded-full hover:bg-neutral-100 flex items-center justify-center text-neutral-500"
+                className="w-11 h-11 rounded-full hover:bg-neutral-100 flex items-center justify-center text-neutral-500"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -4164,7 +4164,7 @@ const ProfilePage: React.FC = () => {
                         type="button"
                         onClick={() => toggleWishlist(product)}
                         aria-label="Remove from wishlist"
-                        className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-400 hover:text-red-600 shrink-0"
+                        className="w-11 h-11 rounded-lg flex items-center justify-center text-neutral-400 hover:text-red-600 shrink-0"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
