@@ -127,3 +127,36 @@ export function getLayoutDefinition(layout: 'standalone'): DesignSystemConfig['l
 export function getLayoutDefinition(layout: LayoutName) {
   return layout === 'main' ? designSystem.layout.mainLayout : designSystem.layout.standaloneLayout;
 }
+
+export function applyDesignSystemTokens(target: HTMLElement = document.documentElement): void {
+  const { color, typography, radius, spacing, shadow } = designSystem.theme;
+  const variables: Record<string, string> = {
+    '--ds-color-primary': color.primary,
+    '--ds-color-primary-foreground': color.primaryForeground,
+    '--ds-color-background': color.background,
+    '--ds-color-surface': color.surface,
+    '--ds-color-surface-secondary': color.surfaceSecondary,
+    '--ds-color-foreground': color.foreground,
+    '--ds-color-border': color.border,
+    '--ds-color-muted': color.muted,
+    '--ds-color-success': color.success,
+    '--ds-color-warning': color.warning,
+    '--ds-color-danger': color.danger,
+    '--ds-color-disabled': color.disabled,
+    '--ds-font-family': [typography.fontFamily, ...typography.fallback].join(', '),
+    '--ds-radius-sm': radius.sm,
+    '--ds-radius-md': radius.md,
+    '--ds-radius-lg': radius.lg,
+    '--ds-radius-xl': radius.xl,
+    '--ds-spacing-xs': spacing.xs,
+    '--ds-spacing-sm': spacing.sm,
+    '--ds-spacing-md': spacing.md,
+    '--ds-spacing-lg': spacing.lg,
+    '--ds-shadow-sm': shadow.sm,
+    '--ds-shadow-md': shadow.md,
+    '--ds-shadow-lg': shadow.lg
+  };
+  for (const [name, value] of Object.entries(variables)) {
+    if (typeof value === 'string' && value) target.style.setProperty(name, value);
+  }
+}
