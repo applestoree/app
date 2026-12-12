@@ -119,6 +119,8 @@ function validateDesignSystem(value: unknown): asserts value is DesignSystemConf
   const motion = requireRecord(interaction, 'motion', 'interaction.motion');
   if (motion.defaultDuration !== '180ms' || motion.emphasizedDuration !== '240ms' || motion.respectReducedMotion !== true) throw new Error('Invalid designSystem.json: motion contract is invalid.');
   const components = requireRecord(value, 'components', 'components');
+  const button = requireRecord(components, 'Button', 'components.Button');
+  if (button.primaryColor !== colors.foreground) throw new Error('Invalid designSystem.json: Button.primaryColor must match theme.color.foreground.');
   const grid = requireRecord(components, 'ProductGrid', 'components.ProductGrid');
   if (grid.columns?.mobile !== 2 || grid.columns?.tablet !== 2 || grid.columns?.desktop !== 2) throw new Error('Invalid designSystem.json: ProductGrid must use two columns at all breakpoints.');
 }
