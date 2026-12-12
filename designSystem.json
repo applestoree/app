@@ -28,7 +28,7 @@
     }
   },
   "application": {
-    "name": "Shoply",
+    "name": "Online Store",
     "type": "single-store-commerce",
     "architecture": "single-store",
     "currency": "MYR",
@@ -738,5 +738,6 @@
     "doNotModifyBackendWithoutApproval": true,
     "authenticationMode": "guest",
     "noClaimsOfBackendValidation": true
-  }
+  },
+  "$schema": "./schemas/designSystem.schema.json"
 }
