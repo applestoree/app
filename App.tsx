@@ -3588,11 +3588,11 @@ const CheckoutPage: React.FC = () => {
           <div className="pt-3 border-t border-neutral-100 space-y-1.5 text-sm">
             <div className="flex justify-between text-neutral-600">
               <span>Subtotal</span>
-              <span>{formatAmount(cartSubtotal, displayCurrency)}</span>
+              <span>Subtotal + shipping to be confirmed</span>
             </div>
             <div className="flex justify-between text-neutral-600">
               <span>Shipping Cost</span>
-              <span className="font-semibold text-emerald-700">FREE</span>
+              <span className="font-medium text-neutral-600">To be confirmed</span>
             </div>
             <div className="flex justify-between font-bold text-neutral-900 pt-1">
               <span>Total</span>
