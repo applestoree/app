@@ -1,6 +1,6 @@
 # App Architecture Requirement
 
-**Version:** 1.2.0  
+**Version:** 1.3.0  
 **Status:** FINAL  
 **Scope:** Frontend Architecture  
 **Repository:** `applestoree/app`
@@ -76,30 +76,56 @@ App
 
 ## 4. Global Layout Rules
 
-Root menjadi acuan dimensi dan perilaku layout.
+Root menjadi acuan dimensi dan perilaku layout. Seluruh tinggi layout menggunakan persentase (`100%`) berdasarkan parent chain yang memiliki tinggi terdefinisi. Unit viewport height tidak digunakan sebagai tinggi App atau layout.
 
-| Property | Value |
-|---|---|
-| Width | `100%` |
-| Height | `100%` |
-| Max-width | `500px` |
-| Display | `flex` |
-| Flex direction | `column` |
-| Overflow | `hidden` |
-| Horizontal alignment | `center` |
+### 4.1 Global Box Sizing
 
-### 4.1 Layout Inheritance
+Seluruh elemen menggunakan `box-sizing: border-box`, termasuk pseudo-elements.
+
+### 4.2 Root Dimensions
+
+| Element | Property | Value |
+|---|---|---|
+| `html` | Width | `100%` |
+| `html` | Height | `100%` |
+| `body` | Width | `100%` |
+| `body` | Height | `100%` |
+| `#root` | Width | `100%` |
+| `#root` | Height | `100%` |
+| App | Width | `100%` |
+| App | Height | `100%` |
+| App | Max-width | `500px` |
+
+Root dan App menggunakan flex column serta `overflow: hidden`. App dipusatkan secara horizontal dengan `margin-inline: auto`.
+
+Body tidak menjadi area scrolling halaman. Scrolling halaman dilakukan pada MainContent.
+
+### 4.3 Layout Inheritance
 
 `MainLayout` dan `StandaloneLayout` wajib mengikuti aturan Root.
 
-| Property | Root | MainLayout | StandaloneLayout |
+| Property | Root / App | MainLayout | StandaloneLayout |
 |---|---:|---:|---:|
 | Width | 100% | 100% | 100% |
 | Height | 100% | 100% | 100% |
 | Max-width | 500px | 500px | 500px |
 | Display | flex | flex | flex |
 | Flex direction | column | column | column |
+| Min-height | 0 | 0 | 0 |
 | Overflow | hidden | hidden | hidden |
+
+Setiap parent dalam rantai tinggi (`html → body → #root → App → Layout`) wajib memiliki tinggi yang terdefinisi agar `height: 100%` dapat dihitung secara konsisten.
+
+### 4.4 Flex Sizing
+
+Header, BottomNav, dan BottomAction menggunakan `flex-shrink: 0`. MainContent menggunakan `min-height: 0` agar dapat menyusut di dalam flex column dan menjadi area scrolling tanpa memaksa layout melampaui tinggi parent.
+
+### 4.5 Viewport and Overlay Compatibility
+
+1. App dan layout menggunakan tinggi `100%` dari parent, bukan unit viewport height.
+2. Overlay tetap menggunakan `position: fixed` dan mencakup viewport sesuai Overlay Architecture v1.1.
+3. Ancestor Overlay tidak boleh menerapkan transform, filter, atau containment yang mengubah containing block fixed-position sehingga Overlay tidak lagi mengacu pada viewport.
+4. Perubahan tinggi viewport tidak boleh menghasilkan scrolling pada body atau layout utama.
 
 ## 5. MainLayout
 
@@ -497,6 +523,12 @@ Rules:
 CSS berikut merupakan referensi arsitektur, bukan implementasi final seluruh komponen.
 
 ```css
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html,
 body,
 #root {
@@ -505,7 +537,12 @@ body,
   margin: 0;
 }
 
+body {
+  overflow: hidden;
+}
+
 #root,
+.app,
 .main-layout,
 .standalone-layout {
   width: 100%;
@@ -514,14 +551,23 @@ body,
   margin-inline: auto;
   display: flex;
   flex-direction: column;
+  min-height: 0;
   overflow: hidden;
 }
 
+.header,
+.bottom-nav,
+.bottom-action {
+  flex-shrink: 0;
+}
+
 .main-content {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .overlay {
@@ -584,17 +630,24 @@ body,
 
 ### 17.1 Root and Layout
 
-- [ ] Root memiliki tinggi 100%.
-- [ ] Root menggunakan flex column.
-- [ ] Lebar maksimum 500px.
+- [ ] Seluruh elemen menggunakan `box-sizing: border-box`.
+- [ ] `html`, `body`, dan `#root` memiliki width dan height 100%.
+- [ ] App memiliki width dan height 100% dari parent.
+- [ ] App menggunakan flex column dan max-width 500px.
+- [ ] Tinggi App dan layout menggunakan 100% parent, bukan unit viewport height.
+- [ ] Body tidak menjadi area scrolling halaman.
 - [ ] MainLayout mengikuti standar Root.
 - [ ] StandaloneLayout mengikuti standar Root.
+- [ ] Parent chain memiliki tinggi terdefinisi.
+- [ ] Header, BottomNav, dan BottomAction tidak menyusut.
+- [ ] MainContent memiliki min-height 0 dan min-width 0.
 
 ### 17.2 MainContent
 
 - [ ] MainContent menggunakan `flex: 1`.
 - [ ] MainContent memiliki `min-height: 0`.
 - [ ] MainContent dapat scroll vertikal.
+- [ ] MainContent menggunakan `overscroll-behavior: contain`.
 - [ ] Header dan komponen bawah tidak ikut scroll.
 
 ### 17.3 Routing
@@ -641,8 +694,8 @@ body,
 
 - App component hierarchy.
 - MainLayout dan StandaloneLayout.
-- Global layout rules.
-- MainContent scrolling.
+- Global layout rules, including 100% height inheritance and border-box sizing.
+- MainContent scrolling and overscroll containment.
 - Route registry.
 - Page-to-layout mapping.
 - Navigation mapping.
@@ -674,7 +727,7 @@ body,
 | Document Component | Version | Status |
 |---|---:|---|
 | App Structure Tree | v1.2 | Finalized |
-| Global Layout Rules | v1.1 | Finalized |
+| Global Layout Rules | v1.2 | Finalized |
 | Route Mapping | v1.0 | Finalized |
 | ProductDetail URL | v1.0 | Finalized |
 | Overlay Architecture | v1.1 | Finalized |
@@ -682,10 +735,10 @@ body,
 | Backdrop and Panel | v1.0 | Finalized |
 | Overlay Accessibility | v1.0 | Finalized |
 | RightSheet Cart | v1.0 | Finalized |
-| App Architecture Requirement | v1.2.0 | FINAL |
+| App Architecture Requirement | v1.3.0 | FINAL |
 
 ### Final Architecture Decision
 
 App menggunakan dua layout utama (`MainLayout` dan `StandaloneLayout`) serta satu Global Overlay container (`Overlay`) yang menampung `BottomSheet` dan `RightSheet` dengan `Cart`.
 
-**Implementation Status:** Belum diimplementasikan. Overlay Architecture v1.1 telah difinalisasi sebagai requirement. Dokumen ini menjadi acuan untuk tahap Technical Specification dan Implementation Plan.
+**Implementation Status:** Belum diimplementasikan. Overlay Architecture v1.1 dan Global Layout Rules v1.2 telah difinalisasi sebagai requirement. Dokumen ini menjadi acuan untuk tahap Technical Specification dan Implementation Plan.
