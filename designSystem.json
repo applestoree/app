@@ -1,0 +1,455 @@
+
+{
+  "designSystem": {
+    "name": "Online Store",
+    "version": "1.2.0",
+    "description": "Mobile-first single-store ecommerce design system",
+    "platform": "Web",
+    "framework": {
+      "ui": "React",
+      "build": "Vite",
+      "language": "TypeScript"
+    },
+    "principles": [
+      "mobile-first",
+      "responsive",
+      "component-driven",
+      "single-store",
+      "api-first",
+      "consistent-design",
+      "accessible",
+      "performance-focused"
+    ]
+  },
+  "application": {
+    "name": "Online Store",
+    "type": "ecommerce",
+    "architecture": "single-store",
+    "currency": "MYR",
+    "language": "en",
+    "dataSource": {
+      "provider": "Supabase",
+      "type": "Edge Function",
+      "endpoint": "https://axednjikcambzbkxyqpp.supabase.co/functions/v1/app-get-products",
+      "method": "GET",
+      "authentication": "none",
+      "sourceOfTruth": "API",
+      "useMockData": false
+    }
+  },
+  "viewport": {
+    "strategy": "mobile-first",
+    "minWidth": "320px",
+    "maxWidth": "500px",
+    "width": "100%",
+    "height": "100%",
+    "minHeight": "100dvh",
+    "horizontalOverflow": false,
+    "allowHorizontalScroll": false,
+    "allowBrowserZoom": false
+  },
+  "layout": {
+    "default": "main",
+    "content": {
+      "width": "100%",
+      "maxWidth": "500px",
+      "minHeight": "100dvh",
+      "margin": "0 auto",
+      "overflowX": "hidden"
+    },
+    "mainLayout": {
+      "id": "MainLayout",
+      "description": "Primary application layout",
+      "structure": [
+        "Header",
+        "Content",
+        "BottomNavigation"
+      ],
+      "header": true,
+      "content": true,
+      "bottomNavigation": true
+    },
+    "standaloneLayout": {
+      "id": "StandaloneLayout",
+      "description": "Independent page layout without main navigation",
+      "structure": [
+        "Content"
+      ],
+      "header": false,
+      "content": true,
+      "bottomNavigation": false
+    }
+  },
+  "theme": {
+    "mode": "light",
+    "color": {
+      "primary": "#2563EB",
+      "primaryForeground": "#FFFFFF",
+      "secondary": "#F3F4F6",
+      "secondaryForeground": "#111827",
+      "background": "#FFFFFF",
+      "foreground": "#111827",
+      "surface": "#FFFFFF",
+      "surfaceSecondary": "#F9FAFB",
+      "border": "#E5E7EB",
+      "muted": "#6B7280",
+      "success": "#16A34A",
+      "warning": "#F59E0B",
+      "danger": "#DC2626",
+      "disabled": "#9CA3AF"
+    },
+    "typography": {
+      "fontFamily": "Plus Jakarta Sans",
+      "fallback": [
+        "Inter",
+        "system-ui",
+        "sans-serif"
+      ],
+      "fontWeights": {
+        "regular": 400,
+        "medium": 500,
+        "semibold": 600,
+        "bold": 700
+      },
+      "scale": {
+        "xs": "12px",
+        "sm": "14px",
+        "base": "16px",
+        "lg": "18px",
+        "xl": "20px",
+        "2xl": "24px",
+        "3xl": "30px"
+      }
+    },
+    "radius": {
+      "sm": "6px",
+      "md": "10px",
+      "lg": "14px",
+      "xl": "18px",
+      "full": "9999px"
+    },
+    "spacing": {
+      "xs": "4px",
+      "sm": "8px",
+      "md": "12px",
+      "lg": "16px",
+      "xl": "24px",
+      "2xl": "32px",
+      "3xl": "48px"
+    },
+    "shadow": {
+      "sm": "0 1px 2px rgba(0,0,0,0.05)",
+      "md": "0 4px 12px rgba(0,0,0,0.08)",
+      "lg": "0 8px 24px rgba(0,0,0,0.10)"
+    }
+  },
+  "navigation": {
+    "mainLayout": {
+      "header": true,
+      "bottomNavigation": true
+    },
+    "standaloneLayout": {
+      "header": false,
+      "bottomNavigation": false
+    },
+    "bottomNavigation": {
+      "enabled": true,
+      "position": "static",
+      "fixed": false,
+      "sticky": false,
+      "overlay": false,
+      "width": "100%",
+      "maxWidth": "500px",
+      "items": [
+        {
+          "id": "home",
+          "label": "Home",
+          "icon": "house",
+          "route": "/",
+          "active": "route"
+        },
+        {
+          "id": "shop",
+          "label": "Shop",
+          "icon": "shopping-bag",
+          "route": "/shop",
+          "active": "route"
+        },
+        {
+          "id": "profile",
+          "label": "Profile",
+          "icon": "user-round",
+          "route": "/profile",
+          "active": "route"
+        }
+      ]
+    }
+  },
+  "components": {
+    "Header": {
+      "enabled": true,
+      "height": "56px",
+      "position": "static",
+      "showLogo": true,
+      "showCart": true,
+      "showProfile": false,
+      "background": "#FFFFFF",
+      "borderBottom": true
+    },
+    "BottomNavigation": {
+      "enabled": true,
+      "position": "static",
+      "fixed": false,
+      "sticky": false,
+      "overlay": false,
+      "background": "#FFFFFF",
+      "borderTop": true,
+      "itemsAlignment": "space-around",
+      "iconSize": "22px",
+      "labelSize": "12px"
+    },
+    "BottomAction": {
+      "enabled": true,
+      "position": "static",
+      "fixed": false,
+      "sticky": false,
+      "overlay": false,
+      "width": "100%",
+      "background": "#FFFFFF"
+    },
+    "ProductCard": {
+      "layout": "vertical",
+      "showImage": true,
+      "showTitle": true,
+      "showPrice": true,
+      "showColor": true,
+      "showWishlist": true,
+      "imageAspectRatio": "1:1"
+    },
+    "ProductGrid": {
+      "columns": {
+        "mobile": 2,
+        "tablet": 3,
+        "desktop": 3
+      },
+      "gap": "12px"
+    },
+    "Button": {
+      "height": "48px",
+      "radius": "12px",
+      "primaryColor": "#2563EB",
+      "fullWidth": false
+    },
+    "Input": {
+      "height": "48px",
+      "radius": "10px",
+      "border": true
+    },
+    "SearchBar": {
+      "height": "44px",
+      "radius": "12px",
+      "fullWidth": true
+    }
+  },
+  "routes": [
+    {
+      "path": "/",
+      "name": "Home",
+      "layout": "main",
+      "navigation": true
+    },
+    {
+      "path": "/shop",
+      "name": "Shop",
+      "layout": "main",
+      "navigation": true
+    },
+    {
+      "path": "/search",
+      "name": "Search",
+      "layout": "standalone",
+      "navigation": false
+    },
+    {
+      "path": "/product/:id",
+      "name": "ProductDetail",
+      "layout": "standalone",
+      "navigation": false
+    },
+    {
+      "path": "/wishlist",
+      "name": "Wishlist",
+      "layout": "standalone",
+      "navigation": false
+    },
+    {
+      "path": "/cart",
+      "name": "Cart",
+      "layout": "standalone",
+      "navigation": false
+    },
+    {
+      "path": "/checkout",
+      "name": "Checkout",
+      "layout": "standalone",
+      "navigation": false
+    },
+    {
+      "path": "/orders",
+      "name": "Orders",
+      "layout": "standalone",
+      "navigation": false
+    },
+    {
+      "path": "/orders/:id",
+      "name": "OrderDetail",
+      "layout": "standalone",
+      "navigation": false
+    },
+    {
+      "path": "/profile",
+      "name": "Profile",
+      "layout": "main",
+      "navigation": true
+    },
+    {
+      "path": "/login",
+      "name": "Login",
+      "layout": "standalone",
+      "navigation": false
+    },
+    {
+      "path": "/register",
+      "name": "Register",
+      "layout": "standalone",
+      "navigation": false
+    }
+  ],
+  "product": {
+    "source": "Supabase Edge Function",
+    "endpoint": "https://axednjikcambzbkxyqpp.supabase.co/functions/v1/app-get-products",
+    "method": "GET",
+    "authentication": "none",
+    "grouping": {
+      "field": "item_group_id",
+      "strategy": "group-variants"
+    },
+    "variant": {
+      "enabled": true,
+      "selectionFields": [
+        "color",
+        "size"
+      ],
+      "imageSource": "selected-variant.image_link",
+      "priceSource": "selected-variant.price"
+    },
+    "fields": [
+      "id",
+      "item_group_id",
+      "product_type",
+      "title",
+      "color",
+      "image_link",
+      "size",
+      "price",
+      "description",
+      "brand",
+      "currency",
+      "sale_price",
+      "availability",
+      "condition",
+      "additional_image_links"
+    ],
+    "rules": [
+      "API is the single source of truth",
+      "Do not create dummy products",
+      "Group variants using item_group_id",
+      "Use the selected variant image",
+      "Use MYR for currency display",
+      "Respect API availability and pricing"
+    ]
+  },
+  "cart": {
+    "enabled": true,
+    "persist": true,
+    "itemIdentity": [
+      "product_id",
+      "selected_color",
+      "selected_size"
+    ],
+    "quantity": {
+      "minimum": 1,
+      "maximum": null
+    },
+    "priceSource": "product-api"
+  },
+  "wishlist": {
+    "enabled": true,
+    "persist": true
+  },
+  "checkout": {
+    "enabled": true,
+    "currency": "MYR",
+    "priceValidation": "backend-authoritative",
+    "shippingValidation": "backend-authoritative",
+    "discountValidation": "backend-authoritative"
+  },
+  "authentication": {
+    "enabled": true,
+    "type": "custom",
+    "provider": "Supabase Edge Functions",
+    "supabaseAuth": false,
+    "routes": [
+      "/login",
+      "/register"
+    ]
+  },
+  "responsive": {
+    "breakpoints": {
+      "mobile": "320px",
+      "tablet": "768px",
+      "desktop": "1024px"
+    },
+    "behavior": {
+      "mobile": "single-column-content",
+      "tablet": "responsive-grid",
+      "desktop": "centered-mobile-first-container"
+    }
+  },
+  "accessibility": {
+    "semanticHTML": true,
+    "keyboardNavigation": true,
+    "visibleFocus": true,
+    "imageAltText": true,
+    "buttonLabels": true,
+    "minimumTouchTarget": "44px"
+  },
+  "performance": {
+    "lazyLoadImages": true,
+    "codeSplitting": true,
+    "routeBasedLoading": true,
+    "optimizedImages": true,
+    "avoidUnnecessaryRerenders": true
+  },
+  "pwa": {
+    "enabled": true,
+    "installable": true,
+    "serviceWorker": true,
+    "offlineFallback": true,
+    "manifest": true
+  },
+  "constraints": {
+    "singleStoreOnly": true,
+    "noMarketplaceArchitecture": true,
+    "noDummyProductData": true,
+    "noHorizontalOverflow": true,
+    "bottomNavigationPosition": "static",
+    "bottomActionPosition": "static",
+    "noFixedBottomNavigation": true,
+    "noStickyBottomNavigation": true,
+    "noOverlayBottomNavigation": true,
+    "noLivechat": true,
+    "preserveExistingFeatures": true,
+    "doNotModifyBackendWithoutApproval": true
+  }
+}
