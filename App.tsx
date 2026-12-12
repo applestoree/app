@@ -4245,7 +4245,7 @@ const AppRoutes: React.FC = () => {
 
   return (
     <div className="h-dvh w-full overflow-hidden bg-neutral-100 flex justify-center">
-      <div className="h-full w-full flex flex-col overflow-hidden relative" style={{ maxWidth: designSystem.viewport.maxWidth }}>
+      <div className="h-full w-full flex flex-col overflow-hidden relative" style={{ maxWidth: designSystem.viewport.maxWidth, fontFamily: [designSystem.theme.typography.fontFamily, ...designSystem.theme.typography.fallback].join(', '), color: designSystem.theme.color.foreground, backgroundColor: designSystem.theme.color.background }}>
         {view}
         {toastMessage && <div role="status" aria-live="polite" className="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-neutral-900/95 text-white text-xs font-medium shadow-lg">{toastMessage}</div>}
       </div>
