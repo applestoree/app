@@ -1890,7 +1890,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <div className="h-full w-full mx-auto min-h-0 flex flex-col overflow-hidden bg-neutral-50 text-neutral-900" style={{ maxWidth: designSystem.viewport.maxWidth }}>
       {config.header && <GlobalHeader />}
-      {config.content && <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden"><div className="w-full">{children}</div></main>}
+      {config.content && <main className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain"><div className="w-full">{children}</div></main>}
       {config.bottomNavigation && <BottomNav />}
     </div>
   );
@@ -1909,7 +1909,7 @@ const StandaloneLayout: React.FC<{
   return (
     <div className="h-full w-full mx-auto min-h-0 flex flex-col overflow-hidden bg-neutral-50 text-neutral-900" style={{ maxWidth: designSystem.viewport.maxWidth }}>
       {config.header && <GlobalHeader />}
-      {config.content && <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden"><div className="w-full">{children}</div></main>}
+      {config.content && <main className="flex-1 min-w-0 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain"><div className="w-full">{children}</div></main>}
       {bottomAction && config.bottomAction !== false && <div className="shrink-0 w-full bg-white border-t border-neutral-200/90 px-4 py-3"><div className="w-full">{bottomAction}</div></div>}
     </div>
   );
@@ -4277,7 +4277,7 @@ const CartRightSheet: React.FC = () => {
   return createPortal(
     <div className="fixed inset-0 pointer-events-none" style={{ zIndex: designSystem.overlay.zIndex.backdrop }}>
       <button type="button" aria-label="Close cart panel" onClick={closeOverlay} className="absolute inset-0 bg-neutral-950/50 backdrop-blur-[2px] pointer-events-auto" />
-      <aside ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="right-sheet-cart-title" className="absolute top-0 right-0 h-full w-full md:w-[400px] max-w-full bg-white text-neutral-900 shadow-2xl flex flex-col overflow-hidden pointer-events-auto" style={{ height: '100%', width: 'min(100%, 400px)', zIndex: designSystem.overlay.zIndex.panel }}>
+      <aside ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="right-sheet-cart-title" className="absolute top-0 right-0 h-full w-full md:w-[400px] max-w-full bg-white text-neutral-900 shadow-2xl flex flex-col overflow-hidden pointer-events-auto" style={{ height: '100%', width: `min(100%, ${designSystem.rightSheet.width.desktop})`, zIndex: designSystem.overlay.zIndex.panel }}>
         <header className="shrink-0 h-14 px-4 border-b border-neutral-200 flex items-center justify-between">
           <h2 id="right-sheet-cart-title" className="text-base font-semibold">Your Cart <span className="text-xs font-normal text-neutral-500">({cart.reduce((sum, item) => sum + item.quantity, 0)})</span></h2>
           <button ref={closeButtonRef} type="button" onClick={closeOverlay} aria-label="Close cart" className="w-11 h-11 rounded-xl flex items-center justify-center hover:bg-neutral-100"><X className="w-5 h-5" /></button>
