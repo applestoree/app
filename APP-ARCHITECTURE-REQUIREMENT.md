@@ -1,26 +1,25 @@
-App Architecture Requirement v1.1
+# App Architecture Requirement
 
-Document: App Architecture Requirement
-Version: 1.1.0
-Status: FINAL
-Scope: Frontend Architecture
+**Version:** 1.1.0  
+**Status:** FINAL  
+**Scope:** Frontend Architecture  
+**Repository:** `applestoree/app`
 
 ---
 
-1. Architecture Overview
+## 1. Architecture Overview
 
-Aplikasi menggunakan tiga bagian arsitektur utama:
+Aplikasi menggunakan dua layout utama dan satu global overlay container:
 
-1. "MainLayout" — layout halaman utama dengan navigasi.
-2. "StandaloneLayout" — layout mandiri tanpa navigasi utama.
-3. "Overlay" — container global untuk komponen overlay.
+1. **MainLayout** — layout halaman utama dengan navigasi.
+2. **StandaloneLayout** — layout mandiri tanpa navigasi utama.
+3. **Overlay** — container global untuk komponen overlay.
 
-Pemilihan layout halaman ditentukan oleh route configuration.
+Pemilihan layout halaman ditentukan oleh route configuration. Global Overlay dapat ditampilkan di atas kedua layout tanpa mengubah dimensi layout utama.
 
-Overlay dapat ditampilkan di atas kedua jenis layout tanpa mengubah dimensi layout utama.
+## 2. App Structure Tree
 
-2. App Structure Tree
-
+```text
 App
 ├── MainLayout
 │   ├── Header
@@ -47,131 +46,142 @@ App
             ├── CartHeader
             ├── CartContent
             └── CartFooter
+```
 
-3. Component Responsibilities
+## 3. Component Responsibilities
 
-Component| Responsibility
-"App"| Root aplikasi dan koordinasi layout
-"MainLayout"| Layout utama
-"StandaloneLayout"| Layout mandiri
-"Header"| Area bagian atas layout
-"MainContent"| Container halaman aktif
-"Pages"| Kumpulan halaman berdasarkan layout
-"Home"| Halaman utama
-"Shop"| Katalog produk
-"Profile"| Halaman profil
-"ProductDetail"| Detail produk
-"Checkout"| Halaman checkout
-"NotFound"| Halaman route tidak ditemukan
-"BottomNav"| Navigasi utama bagian bawah
-"BottomAction"| Area aksi bawah opsional
-"Overlay"| Container overlay global
-"BottomSheet"| Panel overlay dari bawah
-"RightSidebar"| Panel overlay dari kanan
-"Cart"| Konten keranjang belanja
-"CartHeader"| Header keranjang
-"CartContent"| Daftar item keranjang
-"CartFooter"| Area aksi bawah keranjang
+| Component | Responsibility |
+|---|---|
+| `App` | Root aplikasi dan koordinasi layout |
+| `MainLayout` | Layout utama |
+| `StandaloneLayout` | Layout mandiri |
+| `Header` | Area bagian atas layout |
+| `MainContent` | Container halaman aktif |
+| `Pages` | Kumpulan halaman berdasarkan layout |
+| `Home` | Halaman utama |
+| `Shop` | Katalog produk |
+| `Profile` | Halaman profil |
+| `ProductDetail` | Detail produk |
+| `Checkout` | Halaman checkout |
+| `NotFound` | Halaman route tidak ditemukan |
+| `BottomNav` | Navigasi utama bagian bawah |
+| `BottomAction` | Area aksi bawah opsional |
+| `Overlay` | Container overlay global |
+| `BottomSheet` | Panel overlay dari bawah |
+| `RightSidebar` | Panel overlay dari kanan |
+| `Cart` | Konten keranjang belanja |
+| `CartHeader` | Header keranjang |
+| `CartContent` | Daftar item keranjang |
+| `CartFooter` | Area aksi bawah keranjang |
 
-4. Global Layout Rules
+## 4. Global Layout Rules
 
-Root menjadi sumber standar dimensi dan perilaku layout.
+Root menjadi acuan dimensi dan perilaku layout.
 
-Property| Value
-Width| "100%"
-Height| "100%"
-Max-width| "500px"
-Display| "flex"
-Flex direction| "column"
-Overflow| "hidden"
-Horizontal alignment| "center"
+| Property | Value |
+|---|---|
+| Width | `100%` |
+| Height | `100%` |
+| Max-width | `500px` |
+| Display | `flex` |
+| Flex direction | `column` |
+| Overflow | `hidden` |
+| Horizontal alignment | `center` |
 
-4.1 Layout Inheritance
+### 4.1 Layout Inheritance
 
-"MainLayout" dan "StandaloneLayout" wajib mengikuti aturan Root.
+`MainLayout` dan `StandaloneLayout` wajib mengikuti aturan Root.
 
-Property| Root| MainLayout| StandaloneLayout
-Width| 100%| 100%| 100%
-Height| 100%| 100%| 100%
-Max-width| 500px| 500px| 500px
-Display| flex| flex| flex
-Flex direction| column| column| column
-Overflow| hidden| hidden| hidden
+| Property | Root | MainLayout | StandaloneLayout |
+|---|---:|---:|---:|
+| Width | 100% | 100% | 100% |
+| Height | 100% | 100% | 100% |
+| Max-width | 500px | 500px | 500px |
+| Display | flex | flex | flex |
+| Flex direction | column | column | column |
+| Overflow | hidden | hidden | hidden |
 
-5. MainLayout
+## 5. MainLayout
 
-Struktur:
+### Structure
 
+```text
 MainLayout
 ├── Header
 ├── MainContent
 └── BottomNav
+```
 
-Digunakan oleh:
+### Used by
 
 - Home
 - Shop
 - Profile
 
-Ketentuan:
+### Rules
 
 1. Header berada di bagian atas.
-2. MainContent mengisi ruang vertikal tersisa.
+2. MainContent mengisi ruang vertikal yang tersisa.
 3. BottomNav berada di bagian bawah.
 4. Header dan BottomNav tidak ikut scrolling MainContent.
 
-6. StandaloneLayout
+## 6. StandaloneLayout
 
-Struktur:
+### Structure
 
+```text
 StandaloneLayout
 ├── Header
 ├── MainContent
 └── BottomAction (Optional)
+```
 
-Digunakan oleh:
+### Used by
 
 - ProductDetail
 - Checkout
 - NotFound
 
-Ketentuan:
+### Rules
 
 1. Header berada di bagian atas.
-2. MainContent mengisi ruang vertikal tersisa.
+2. MainContent mengisi ruang vertikal yang tersisa.
 3. BottomAction berada di bagian bawah.
 4. BottomAction bersifat opsional.
 5. BottomNav tidak digunakan pada layout ini.
 
-7. MainContent Rules
+## 7. MainContent Rules
 
 Berlaku untuk MainLayout dan StandaloneLayout.
 
-Property| Value
-Flex| "1"
-Min-height| "0"
-Overflow-x| "hidden"
-Overflow-y| "auto"
+| Property | Value |
+|---|---|
+| Flex | `1` |
+| Min-height | `0` |
+| Overflow-x | `hidden` |
+| Overflow-y | `auto` |
 
-Ketentuan:
+Rules:
 
-- MainContent menjadi area scrollable.
+- MainContent menjadi area scrollable halaman.
 - Scrolling dilakukan secara vertikal.
 - Header dan komponen bagian bawah tidak ikut scroll.
 - Root dan layout tidak memiliki scrolling konten.
 
-8. Global Overlay Architecture
+## 8. Global Overlay Architecture
 
 Overlay merupakan bagian global dari App dan berada di atas MainLayout maupun StandaloneLayout.
 
-Struktur:
+### Structure
 
+```text
 Overlay
 ├── BottomSheet
 └── RightSidebar
     └── Cart
+```
 
-Ketentuan:
+### Rules
 
 1. Overlay tidak memengaruhi dimensi layout utama.
 2. Overlay menggunakan posisi fixed.
@@ -181,45 +191,45 @@ Ketentuan:
 6. Body scrolling dikunci ketika overlay terbuka.
 7. BottomSheet dan RightSidebar merupakan komponen overlay terpisah.
 
-9. RightSidebar Specification
+## 9. RightSidebar Specification
 
 RightSidebar digunakan sebagai container untuk Cart.
 
-9.1 Responsive Dimensions
+### 9.1 Responsive Dimensions
 
-Breakpoint: "768px".
+**Breakpoint:** `768px`
 
-Property| Desktop (≥768px)| Mobile (<768px)
-Width| "400px"| "100%"
-Height| "100dvh"| "100dvh"
-Position| "fixed"| "fixed"
-Horizontal position| Right| Right
-Animation| Slide from right| Slide from right
+| Property | Desktop (≥768px) | Mobile (<768px) |
+|---|---|---|
+| Width | `400px` | `100%` |
+| Height | `100dvh` | `100dvh` |
+| Position | `fixed` | `fixed` |
+| Horizontal position | Right | Right |
+| Animation | Slide from right | Slide from right |
 
-9.2 Cart Structure
+### 9.2 Cart Structure
 
+```text
 RightSidebar
 └── Cart
     ├── CartHeader
     ├── CartContent
     └── CartFooter
+```
 
-CartHeader
-
+**CartHeader**
 - Berada di bagian atas.
 - Menampilkan identitas dan kontrol penutupan Cart.
 
-CartContent
-
+**CartContent**
 - Menampilkan daftar produk dalam keranjang.
 - Menjadi area scrollable.
 
-CartFooter
-
+**CartFooter**
 - Berada di bagian bawah.
 - Tetap terlihat ketika CartContent di-scroll.
 
-9.3 Interaction Rules
+### 9.3 Interaction Rules
 
 1. Sidebar muncul dari sisi kanan.
 2. Animasi menggunakan slide transition.
@@ -230,11 +240,11 @@ CartFooter
 7. CartHeader dan CartFooter tidak ikut scroll.
 8. Body scrolling dikunci selama sidebar terbuka.
 
-10. BottomSheet Specification
+## 10. BottomSheet Specification
 
-BottomSheet merupakan komponen overlay global yang dapat digunakan untuk menampilkan panel dari bagian bawah layar.
+BottomSheet merupakan komponen overlay global untuk menampilkan panel dari bagian bawah layar.
 
-Ketentuan:
+### Rules
 
 1. Berada di dalam Overlay.
 2. Tidak memengaruhi dimensi layout utama.
@@ -243,18 +253,20 @@ Ketentuan:
 
 Detail konten, ukuran, animasi, dan interaksi khusus BottomSheet belum ditetapkan dalam requirement ini.
 
-11. Route Mapping
+## 11. Route Mapping
 
-Path| Page| Layout| Type
-"/"| Home| MainLayout| Static
-"/shop"| Shop| MainLayout| Static
-"/profile"| Profile| MainLayout| Static
-"/product/:id"| ProductDetail| StandaloneLayout| Dynamic
-"/checkout"| Checkout| StandaloneLayout| Static
-"*"| NotFound| StandaloneLayout| Fallback
+| Path | Page | Layout | Type |
+|---|---|---|---|
+| `/` | Home | MainLayout | Static |
+| `/shop` | Shop | MainLayout | Static |
+| `/profile` | Profile | MainLayout | Static |
+| `/product/:id` | ProductDetail | StandaloneLayout | Dynamic |
+| `/checkout` | Checkout | StandaloneLayout | Static |
+| `*` | NotFound | StandaloneLayout | Fallback |
 
-12. Route Configuration
+## 12. Route Configuration
 
+```ts
 type LayoutType = "main" | "standalone";
 
 interface RouteConfig {
@@ -283,36 +295,39 @@ export const routes: RouteConfig[] = [
     layout: "standalone",
   },
 ];
+```
 
-13. ProductDetail URL Specification
+## 13. ProductDetail URL Specification
 
-Format URL final:
+**Final URL format:** `/product/:id`
 
-/product/:id
+Examples:
 
-Contoh:
+- `/product/123`
+- `/product/iphone-17-pro`
 
-/product/123
-/product/iphone-17-pro
+Rules:
 
-Ketentuan:
+1. `id` merupakan identifier produk.
+2. ProductDetail menerima parameter `id` dari URL.
+3. ProductDetail menggunakan StandaloneLayout.
+4. Parameter `id` digunakan untuk pengambilan data produk.
 
-- "id" merupakan identifier produk.
-- ProductDetail menerima parameter "id" dari URL.
-- ProductDetail menggunakan StandaloneLayout.
-- Parameter "id" digunakan untuk pengambilan data produk.
+## 14. Navigation Mapping
 
-14. Navigation Mapping
+| Source | Action | Destination |
+|---|---|---|
+| BottomNav | Home | `/` |
+| BottomNav | Shop | `/shop` |
+| BottomNav | Profile | `/profile` |
+| Shop | Select Product | `/product/:id` |
+| ProductDetail | Checkout | `/checkout` |
 
-Source| Action| Destination
-BottomNav| Home| "/"
-BottomNav| Shop| "/shop"
-BottomNav| Profile| "/profile"
-Shop| Select Product| "/product/:id"
-ProductDetail| Checkout| "/checkout"
+## 15. CSS Reference
 
-15. CSS Reference
+CSS berikut merupakan referensi arsitektur, bukan implementasi final seluruh komponen.
 
+```css
 html,
 body,
 #root {
@@ -372,10 +387,9 @@ body,
   min-height: 0;
   overflow-y: auto;
 }
+```
 
-CSS di atas merupakan referensi arsitektur, bukan implementasi final seluruh komponen.
-
-16. Architecture Rules
+## 16. Architecture Rules
 
 1. App merupakan root aplikasi.
 2. MainLayout dan StandaloneLayout mengikuti standar Root.
@@ -391,13 +405,13 @@ CSS di atas merupakan referensi arsitektur, bukan implementasi final seluruh kom
 12. CartContent menjadi area scrollable Cart.
 13. CartHeader dan CartFooter tidak ikut scroll.
 14. Overlay tidak mengubah dimensi layout utama.
-15. ProductDetail menggunakan route "/product/:id".
+15. ProductDetail menggunakan route `/product/:id`.
 16. Unknown route menampilkan NotFound.
 17. Setiap route harus mendukung direct URL access.
 
-17. Acceptance Criteria
+## 17. Acceptance Criteria
 
-Root and Layout
+### 17.1 Root and Layout
 
 - [ ] Root memiliki tinggi 100%.
 - [ ] Root menggunakan flex column.
@@ -405,24 +419,24 @@ Root and Layout
 - [ ] MainLayout mengikuti standar Root.
 - [ ] StandaloneLayout mengikuti standar Root.
 
-MainContent
+### 17.2 MainContent
 
-- [ ] MainContent menggunakan flex: 1.
-- [ ] MainContent memiliki min-height: 0.
+- [ ] MainContent menggunakan `flex: 1`.
+- [ ] MainContent memiliki `min-height: 0`.
 - [ ] MainContent dapat scroll vertikal.
 - [ ] Header dan komponen bawah tidak ikut scroll.
 
-Routing
+### 17.3 Routing
 
-- [ ] "/" menampilkan Home.
-- [ ] "/shop" menampilkan Shop.
-- [ ] "/profile" menampilkan Profile.
-- [ ] "/product/:id" menampilkan ProductDetail.
-- [ ] "/checkout" menampilkan Checkout.
+- [ ] `/` menampilkan Home.
+- [ ] `/shop` menampilkan Shop.
+- [ ] `/profile` menampilkan Profile.
+- [ ] `/product/:id` menampilkan ProductDetail.
+- [ ] `/checkout` menampilkan Checkout.
 - [ ] Unknown route menampilkan NotFound.
 - [ ] Setiap route menggunakan layout yang benar.
 
-Overlay
+### 17.4 Overlay
 
 - [ ] Overlay berada di atas kedua layout.
 - [ ] Overlay tidak mengubah dimensi layout.
@@ -430,7 +444,7 @@ Overlay
 - [ ] RightSidebar dapat ditampilkan sebagai overlay.
 - [ ] Body scrolling dikunci ketika overlay terbuka.
 
-RightSidebar Cart
+### 17.5 RightSidebar Cart
 
 - [ ] Desktop menggunakan lebar 400px.
 - [ ] Mobile menggunakan lebar 100%.
@@ -441,9 +455,9 @@ RightSidebar Cart
 - [ ] CartHeader tetap berada di atas.
 - [ ] CartFooter tetap berada di bawah.
 
-18. Scope Boundary
+## 18. Scope Boundary
 
-Included
+### Included
 
 - App component hierarchy.
 - MainLayout dan StandaloneLayout.
@@ -458,7 +472,7 @@ Included
 - Cart structure.
 - Responsive sidebar behavior.
 
-Excluded
+### Excluded
 
 - Detail desain visual setiap halaman.
 - Implementasi UI lengkap setiap halaman.
@@ -470,21 +484,20 @@ Excluded
 - Detail internal BottomSheet.
 - Detail animasi dan visual design system.
 
----
+## 19. Final Status
 
-19. Final Status
+| Document Component | Version | Status |
+|---|---:|---|
+| App Structure Tree | v1.2 | Finalized |
+| Global Layout Rules | v1.1 | Finalized |
+| Route Mapping | v1.0 | Finalized |
+| ProductDetail URL | v1.0 | Finalized |
+| Overlay Architecture | v1.0 | Finalized |
+| RightSidebar Cart | v1.0 | Finalized |
+| App Architecture Requirement | v1.1.0 | FINAL |
 
-Document Component| Version| Status
-App Structure Tree| v1.2| Finalized
-Global Layout Rules| v1.1| Finalized
-Route Mapping| v1.0| Finalized
-ProductDetail URL| v1.0| Finalized
-Overlay Architecture| v1.0| Finalized
-RightSidebar Cart| v1.0| Finalized
-App Architecture Requirement| v1.1| FINAL
+### Final Architecture Decision
 
-Final Architecture Decision:
+App menggunakan dua layout utama (`MainLayout` dan `StandaloneLayout`) serta satu Global Overlay container (`Overlay`) yang menampung `BottomSheet` dan `RightSidebar` dengan `Cart`.
 
-App menggunakan dua layout utama ("MainLayout", "StandaloneLayout") dan satu Global Overlay container ("Overlay") yang menampung "BottomSheet" serta "RightSidebar" dengan "Cart".
-
-Implementation Status: Belum diimplementasikan. Dokumen ini menjadi acuan requirement untuk tahap Technical Specification dan Implementation Plan.
+**Implementation Status:** Belum diimplementasikan. Dokumen ini menjadi acuan requirement untuk tahap Technical Specification dan Implementation Plan.
