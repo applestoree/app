@@ -1,6 +1,6 @@
 # App Architecture Requirement
 
-**Version:** 1.1.0  
+**Version:** 1.2.0  
 **Status:** FINAL  
 **Scope:** Frontend Architecture  
 **Repository:** `applestoree/app`
@@ -170,26 +170,195 @@ Rules:
 
 ## 8. Global Overlay Architecture
 
-Overlay merupakan bagian global dari App dan berada di atas MainLayout maupun StandaloneLayout.
+Overlay merupakan global container milik App yang berada di atas MainLayout maupun StandaloneLayout. Overlay tidak menjadi bagian dari layout halaman dan tidak memengaruhi dimensi layout utama.
 
-### Structure
+### 8.1 Structure
 
 ```text
 Overlay
 ├── BottomSheet
+│   ├── Backdrop
+│   └── Panel
+│
 └── RightSheet
-    └── Cart
+    ├── Backdrop
+    └── Panel
+        └── Cart
+            ├── CartHeader
+            ├── CartContent
+            └── CartFooter
 ```
 
-### Rules
+Rules:
+1. Overlay berada langsung di bawah App.
+2. BottomSheet dan RightSheet merupakan komponen overlay terpisah.
+3. Setiap Sheet memiliki Backdrop dan Panel.
+4. Cart berada di dalam Panel milik RightSheet.
+5. Overlay menggunakan posisi fixed terhadap viewport.
+6. Overlay ditampilkan berdasarkan global overlay state.
+7. Overlay tidak mengubah dimensi layout utama.
+8. Overlay tidak ikut scrolling MainContent.
 
-1. Overlay tidak memengaruhi dimensi layout utama.
-2. Overlay menggunakan posisi fixed.
-3. Overlay ditampilkan berdasarkan state visibilitas.
-4. Overlay berada di atas konten halaman.
-5. Overlay tidak ikut scrolling MainContent.
-6. Body scrolling dikunci ketika overlay terbuka.
-7. BottomSheet dan RightSheet merupakan komponen overlay terpisah.
+### 8.2 Overlay State Management
+
+Gunakan satu state utama untuk menentukan overlay yang aktif.
+
+```ts
+type OverlayType = "bottom-sheet" | "right-sheet" | null;
+
+interface OverlayState {
+  activeOverlay: OverlayType;
+}
+```
+
+State behavior:
+
+| activeOverlay | Behavior |
+|---|---|
+| `null` | Semua overlay tertutup |
+| `bottom-sheet` | BottomSheet terbuka |
+| `right-sheet` | RightSheet terbuka |
+
+Concurrency policy: **Exclusive**.
+
+Rules:
+1. Hanya satu overlay dapat aktif dalam satu waktu.
+2. Membuka overlay baru menutup atau menggantikan overlay yang sebelumnya aktif.
+3. Menutup overlay mengembalikan activeOverlay menjadi `null`.
+4. Perubahan route menutup overlay yang sedang aktif.
+5. Overlay tidak mengubah route secara otomatis.
+
+### 8.3 Backdrop and Panel
+
+**Backdrop**
+
+| Property | Requirement |
+|---|---|
+| Position | Fixed |
+| Inset | 0 |
+| Coverage | Full viewport |
+| Background | Semi-transparent dark |
+| Interaction | Click to dismiss |
+| Visibility | Mengikuti Sheet aktif |
+
+**Panel**
+
+| Property | Requirement |
+|---|---|
+| Position | Fixed |
+| Interaction | Menerima pointer events |
+| Visibility | Mengikuti Sheet aktif |
+| Accessibility | Dialog semantics |
+| Scrolling | Mengikuti spesifikasi masing-masing Sheet |
+
+Pointer event rules:
+1. Overlay container menggunakan `pointer-events: none`.
+2. Backdrop dan Panel aktif menggunakan `pointer-events: auto`.
+3. Klik di dalam Panel tidak dianggap sebagai klik Backdrop.
+4. Overlay yang tertutup tidak boleh menghalangi interaksi halaman.
+
+### 8.4 Z-index Layer
+
+| Layer | Z-index |
+|---|---:|
+| Main content | Default |
+| Layout header / navigation | 10 |
+| Overlay backdrop | 1000 |
+| Overlay panel | 1001 |
+
+Rules:
+1. Overlay berada di atas seluruh layout.
+2. Panel berada di atas Backdrop.
+3. Z-index overlay dikelola secara terpusat.
+4. Tidak boleh ada komponen layout yang menutupi overlay.
+
+### 8.5 Dismissal Rules
+
+| Trigger | Behavior |
+|---|---|
+| Backdrop click | Menutup overlay aktif |
+| Close button | Menutup overlay aktif |
+| Escape | Menutup overlay aktif |
+| Route change | Menutup overlay aktif |
+| Click pada Panel | Tidak menutup overlay |
+
+### 8.6 Body Scroll Lock
+
+Ketika overlay terbuka:
+1. Body scrolling dikunci.
+2. Scroll position halaman dipertahankan.
+3. Panel tetap dapat melakukan scrolling internal sesuai spesifikasinya.
+4. Setelah overlay ditutup, scrolling halaman dipulihkan.
+5. Scroll lock tidak boleh menyebabkan perubahan posisi halaman secara tidak sengaja.
+
+MainContent tetap mempertahankan aturan scrolling pada arsitektur utama.
+
+### 8.7 Accessibility Rules
+
+Overlay wajib memenuhi ketentuan berikut:
+1. Panel menggunakan semantik dialog yang sesuai.
+2. Dialog modal menggunakan `aria-modal="true"`.
+3. Panel memiliki accessible name.
+4. Focus dipindahkan ke dalam Panel ketika overlay dibuka.
+5. Keyboard focus tidak keluar dari dialog selama modal aktif.
+6. Escape menutup overlay aktif.
+7. Focus dikembalikan ke elemen pemicu setelah overlay ditutup.
+8. Backdrop tidak menjadi elemen fokus yang tidak perlu.
+9. Animasi menghormati `prefers-reduced-motion`.
+
+### 8.8 Animation Rules
+
+| Behavior | Requirement |
+|---|---|
+| BottomSheet | Muncul dari bawah |
+| RightSheet | Muncul dari kanan |
+| Backdrop | Fade transition |
+| Close | Reverse transition |
+| Reduced Motion | Mengurangi atau menonaktifkan gerakan |
+
+Durasi dan easing belum ditetapkan. Detail tersebut dapat ditentukan dalam Design System atau Technical Specification.
+
+### 8.9 Overlay CSS Reference
+
+CSS berikut merupakan referensi arsitektur, bukan implementasi final.
+
+```css
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+}
+
+.overlay-panel {
+  position: fixed;
+  z-index: 1001;
+  pointer-events: auto;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+body.overlay-open {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay *,
+  .overlay *::before,
+  .overlay *::after {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+  }
+}
+```
 
 ## 9. RightSheet Specification
 
@@ -231,14 +400,14 @@ RightSheet
 
 ### 9.3 Interaction Rules
 
-1. Sidebar muncul dari sisi kanan.
+1. RightSheet muncul dari sisi kanan.
 2. Animasi menggunakan slide transition.
-3. Backdrop gelap ditampilkan ketika sidebar terbuka.
-4. Klik backdrop menutup sidebar.
-5. Tombol Close menutup sidebar.
+3. Backdrop gelap ditampilkan ketika RightSheet terbuka.
+4. Klik backdrop menutup RightSheet.
+5. Tombol Close menutup RightSheet.
 6. CartContent dapat di-scroll secara vertikal.
 7. CartHeader dan CartFooter tidak ikut scroll.
-8. Body scrolling dikunci selama sidebar terbuka.
+8. Body scrolling dikunci selama RightSheet terbuka.
 
 ## 10. BottomSheet Specification
 
@@ -358,11 +527,13 @@ body,
 .overlay {
   position: fixed;
   inset: 0;
+  z-index: 1000;
   pointer-events: none;
 }
 
 .right-sheet {
   position: fixed;
+  z-index: 1001;
   top: 0;
   right: 0;
   width: 400px;
@@ -443,14 +614,23 @@ body,
 - [ ] BottomSheet dapat ditampilkan sebagai overlay.
 - [ ] RightSheet dapat ditampilkan sebagai overlay.
 - [ ] Body scrolling dikunci ketika overlay terbuka.
+- [ ] Hanya satu overlay aktif dalam satu waktu.
+- [ ] Setiap Sheet memiliki Backdrop dan Panel.
+- [ ] Backdrop click, Close button, dan Escape menutup overlay aktif.
+- [ ] Klik pada Panel tidak menutup overlay.
+- [ ] Route change menutup overlay aktif.
+- [ ] Panel berada di atas Backdrop.
+- [ ] Scroll position dipulihkan setelah overlay ditutup.
+- [ ] Focus dipindahkan ke Panel dan dikembalikan setelah ditutup.
+- [ ] Reduced-motion preference didukung.
 
 ### 17.5 RightSheet Cart
 
 - [ ] Desktop menggunakan lebar 400px.
 - [ ] Mobile menggunakan lebar 100%.
-- [ ] Sidebar muncul dari kanan.
-- [ ] Backdrop dapat menutup sidebar.
-- [ ] Tombol Close dapat menutup sidebar.
+- [ ] RightSheet muncul dari kanan.
+- [ ] Backdrop dapat menutup RightSheet.
+- [ ] Tombol Close dapat menutup RightSheet.
 - [ ] CartContent dapat di-scroll.
 - [ ] CartHeader tetap berada di atas.
 - [ ] CartFooter tetap berada di bawah.
@@ -467,10 +647,15 @@ body,
 - Page-to-layout mapping.
 - Navigation mapping.
 - Global Overlay.
+- Global overlay state and exclusive concurrency policy.
+- Backdrop and Panel structure.
+- Dismissal, z-index, and pointer-events rules.
+- Body scroll lock and restoration.
+- Accessibility and reduced-motion rules.
 - BottomSheet container.
 - RightSheet.
 - Cart structure.
-- Responsive sidebar behavior.
+- Responsive RightSheet behavior.
 
 ### Excluded
 
@@ -492,12 +677,15 @@ body,
 | Global Layout Rules | v1.1 | Finalized |
 | Route Mapping | v1.0 | Finalized |
 | ProductDetail URL | v1.0 | Finalized |
-| Overlay Architecture | v1.0 | Finalized |
+| Overlay Architecture | v1.1 | Finalized |
+| Overlay State Management | v1.0 | Finalized |
+| Backdrop and Panel | v1.0 | Finalized |
+| Overlay Accessibility | v1.0 | Finalized |
 | RightSheet Cart | v1.0 | Finalized |
-| App Architecture Requirement | v1.1.0 | FINAL |
+| App Architecture Requirement | v1.2.0 | FINAL |
 
 ### Final Architecture Decision
 
 App menggunakan dua layout utama (`MainLayout` dan `StandaloneLayout`) serta satu Global Overlay container (`Overlay`) yang menampung `BottomSheet` dan `RightSheet` dengan `Cart`.
 
-**Implementation Status:** Belum diimplementasikan. Dokumen ini menjadi acuan requirement untuk tahap Technical Specification dan Implementation Plan.
+**Implementation Status:** Belum diimplementasikan. Overlay Architecture v1.1 telah difinalisasi sebagai requirement. Dokumen ini menjadi acuan untuk tahap Technical Specification dan Implementation Plan.
