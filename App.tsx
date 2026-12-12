@@ -44,7 +44,7 @@ import {
   Banknote,
   Building2,
 } from 'lucide-react';
-import { designSystem, getLayoutDefinition, resolveAppRoute } from './designSystemAdapter';
+import { designSystem, getLayoutDefinition, getRouteDefinition, resolveAppRoute } from './designSystemAdapter';
 
 /**
  * ============================================================================
@@ -1588,7 +1588,7 @@ const ProductCard: React.FC<{
 };
 
 const ProductGrid: React.FC<{ products: Product[] }> = ({ products }) => (
-  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4" style={{ gap: designSystem.components.ProductGrid.gap }}>
+  <div className="design-system-product-grid grid" style={{ gap: designSystem.components.ProductGrid.gap }}>
     {products.map((product) => (
       <ProductCard key={product.item_group_id} product={product} />
     ))}
@@ -4211,75 +4211,34 @@ const ProfilePage: React.FC = () => {
 const AppRoutes: React.FC = () => {
   const { route, navigate } = useAppRouter();
   const { toastMessage } = useStore();
+  const routeConfig = getRouteDefinition(route.name);
 
-  const renderView = () => {
+  const renderPage = (): React.ReactNode => {
     switch (route.name) {
-      case 'home':
-        return (
-          <MainLayout>
-            <HomePage />
-          </MainLayout>
-        );
-      case 'shop':
-        return (
-          <MainLayout>
-            <ShopPage initialCategory={route.category} />
-          </MainLayout>
-        );
-      case 'profile':
-        return (
-          <MainLayout>
-            <ProfilePage />
-          </MainLayout>
-        );
-      case 'cart':
-        return (
-          <MainLayout>
-            <CartPage />
-          </MainLayout>
-        );
-      case 'notification':
-        return (
-          <MainLayout>
-            <NotificationPage />
-          </MainLayout>
-        );
-      case 'product':
-        return <ProductDetailPage itemGroupId={route.id} />;
-      case 'checkout':
-        return <CheckoutPage />;
-      case 'order-success':
-        return <OrderSuccessPage />;
+      case 'home': return <HomePage />;
+      case 'shop': return <ShopPage initialCategory={route.category} />;
+      case 'profile': return <ProfilePage />;
+      case 'cart': return <CartPage />;
+      case 'notification': return <NotificationPage />;
+      case 'product': return <ProductDetailPage itemGroupId={route.id} />;
+      case 'checkout': return <CheckoutPage />;
+      case 'order-success': return <OrderSuccessPage />;
       case 'not-found':
       default:
-        return (
-          <StandaloneLayout>
-            <EmptyState
-              title="Page Not Found"
-              description="The page you requested does not exist."
-              ctaLabel="Return Home"
-              onCta={() => navigate('/')}
-            />
-          </StandaloneLayout>
-        );
+        return <EmptyState title="Page Not Found" description="The page you requested does not exist." ctaLabel="Return Home" onCta={() => navigate('/')} />;
     }
   };
 
+  const page = renderPage();
+  const view = routeConfig.layout === 'main'
+    ? <MainLayout>{page}</MainLayout>
+    : <StandaloneLayout>{page}</StandaloneLayout>;
+
   return (
     <div className="h-dvh w-full overflow-hidden bg-neutral-100 flex justify-center">
-      <div className="h-full w-full max-w-[500px] flex flex-col overflow-hidden relative">
-        {renderView()}
-
-        {/* Non-intrusive Feedback Toast */}
-        {toastMessage && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-neutral-900/95 text-white text-xs font-medium shadow-lg"
-          >
-            {toastMessage}
-          </div>
-        )}
+      <div className="h-full w-full flex flex-col overflow-hidden relative" style={{ maxWidth: designSystem.viewport.maxWidth }}>
+        {view}
+        {toastMessage && <div role="status" aria-live="polite" className="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-neutral-900/95 text-white text-xs font-medium shadow-lg">{toastMessage}</div>}
       </div>
     </div>
   );
