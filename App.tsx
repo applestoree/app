@@ -348,7 +348,7 @@ function cartItemKey(item: CartItem): string {
 
 function migrateCartItems(value: unknown): CartItem[] {
   if (!Array.isArray(value)) return [];
-  return value.flatMap((candidate): CartItem[] => {
+  const normalized = value.flatMap((candidate): CartItem[] => {
     if (!candidate || typeof candidate !== 'object') return [];
     const item = candidate as Record<string, unknown>;
     const productId = typeof item.product_id === 'string' ? item.product_id : item.productId;
@@ -370,6 +370,14 @@ function migrateCartItems(value: unknown): CartItem[] {
       size,
     }];
   });
+  const byIdentity = new Map<string, CartItem>();
+  for (const item of normalized) {
+    const key = cartItemKey(item);
+    const existing = byIdentity.get(key);
+    if (existing) existing.quantity += item.quantity;
+    else byIdentity.set(key, item);
+  }
+  return Array.from(byIdentity.values());
 }
 
 /**
