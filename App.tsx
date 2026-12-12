@@ -3376,14 +3376,20 @@ const CheckoutPage: React.FC = () => {
         <button
           type="button"
           onClick={validateAndPlaceOrder}
-          className="w-full h-12 rounded-xl bg-neutral-900 text-white text-sm font-semibold hover:bg-neutral-800 transition-colors flex items-center justify-center gap-2"
+          disabled={!STORE_CONFIG.whatsappNumber}
+          className="w-full h-12 rounded-xl bg-neutral-900 text-white text-sm font-semibold hover:bg-neutral-800 transition-colors flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <MessageCircle className="w-4 h-4" />
-          Place Order via WhatsApp
+          {STORE_CONFIG.whatsappNumber ? 'Place Order via WhatsApp' : 'WhatsApp checkout unavailable'}
         </button>
       }
     >
       <div className="p-4 pb-8 space-y-5">
+        {!STORE_CONFIG.whatsappNumber && (
+          <div role="status" className="rounded-xl border border-amber-200 bg-neutral-50 p-3 text-sm text-neutral-700">
+            WhatsApp checkout is unavailable until the store destination is configured and verified.
+          </div>
+        )}
         {/* Customer Information Form */}
         <section className="rounded-2xl bg-white border border-neutral-200/80 p-4 space-y-3.5 shadow-2xs">
           <h2 className="text-sm font-bold text-neutral-900">
